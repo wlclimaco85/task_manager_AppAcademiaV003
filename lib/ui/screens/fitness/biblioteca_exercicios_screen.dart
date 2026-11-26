@@ -754,6 +754,17 @@ class _BibliotecaExerciciosScreenState
     });
   }
 
+  /// Miniatura de uma foto salva. Foto corrompida vira placeholder em vez de derrubar o dialogo.
+  Widget _miniaturaFoto(String foto) {
+    try {
+      return Image.memory(base64Decode(foto.split(',').last),
+          width: 96, height: 96, fit: BoxFit.cover);
+    } on FormatException {
+      return const SizedBox(
+          width: 96, height: 96, child: Icon(Icons.broken_image_outlined));
+    }
+  }
+
   /// Ate 3 fotos do exercicio. Salva so para esta conta; o catalogo geral nao muda.
   Future<void> _editarFotosExercicio(ExercicioModel ex) async {
     final fotos = List<String>.from(ex.fotos);
@@ -779,8 +790,7 @@ class _BibliotecaExerciciosScreenState
                       children: [
                         ClipRRect(
                           borderRadius: BorderRadius.circular(8),
-                          child: Image.memory(base64Decode(fotos[i].split(',').last),
-                              width: 96, height: 96, fit: BoxFit.cover),
+                          child: _miniaturaFoto(fotos[i]),
                         ),
                         Positioned(
                           top: 0,
