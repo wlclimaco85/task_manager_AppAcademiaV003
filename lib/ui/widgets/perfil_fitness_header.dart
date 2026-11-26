@@ -7,7 +7,7 @@ import 'package:task_manager_flutter/data/utils/app_logger.dart';
 /// Identifica a conta ativa sem ocupar o espaço das ações do cabeçalho.
 class PerfilFitnessHeader extends StatelessWidget {
   final String nome;
-  final String perfil;
+  final String? perfil;
   final String? foto;
   final bool cadastroIncompleto;
   final int notificacoesNaoLidas;
@@ -24,7 +24,7 @@ final VoidCallback? onDeixarPersonal;
   const PerfilFitnessHeader({
     super.key,
     required this.nome,
-    required this.perfil,
+    this.perfil,
     this.foto,
     this.cadastroIncompleto = false,
     this.notificacoesNaoLidas = 0,
@@ -96,7 +96,8 @@ this.onDeixarPersonal,
   @override
   Widget build(BuildContext context) {
     final textoSecundario = context.appTextSecondary;
-    final mostrarResumo = _temPersonal || _temUltimoTreino;
+    final mostrarResumo =
+        _temPersonal || _temUltimoTreino || minhaConexaoOnline != null;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
@@ -189,21 +190,22 @@ this.onDeixarPersonal,
                         children: [
                           Text(
                             _nomeExibido,
-                            maxLines: 2,
+                            maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 20,
+                              fontSize: 18,
                               fontWeight: FontWeight.w700,
                               color: context.appText,
                             ),
                           ),
-                          Text(
-                            perfil,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: context.appTextSecondary,
+                          if (perfil != null)
+                            Text(
+                              perfil!,
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: context.appTextSecondary,
+                              ),
                             ),
-                          ),
                         ],
                       ),
                     ),
@@ -284,38 +286,39 @@ this.onDeixarPersonal,
                                 ),
                             ],
                           ),
-                        if (minhaConexaoOnline != null) ...[
+                        if (minhaConexaoOnline != null || _temUltimoTreino) ...[
                           if (_temPersonal) const SizedBox(height: 3),
                           Row(
                             children: [
-                              Container(
-                                width: 7,
-                                height: 7,
-                                decoration: BoxDecoration(
-                                  color: minhaConexaoOnline!
-                                      ? GridColors.primary
-                                      : textoSecundario,
-                                  shape: BoxShape.circle,
+                              if (minhaConexaoOnline != null) ...[
+                                Container(
+                                  width: 7,
+                                  height: 7,
+                                  decoration: BoxDecoration(
+                                    color: minhaConexaoOnline!
+                                        ? GridColors.primary
+                                        : textoSecundario,
+                                    shape: BoxShape.circle,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(width: 5),
-                              Text(
-                                  minhaConexaoOnline!
-                                      ? 'Você: Online'
-                                      : 'Você: Offline',
-                                  style: TextStyle(
-                                      fontSize: 11, color: textoSecundario)),
+                                const SizedBox(width: 5),
+                                Text(minhaConexaoOnline! ? 'Online' : 'Offline',
+                                    style: TextStyle(
+                                        fontSize: 11, color: textoSecundario)),
+                              ],
+                              const Spacer(),
+                              if (_temUltimoTreino)
+                                Flexible(
+                                  child: Text(
+                                    'Último treino: ${ultimoTreino!.trim()}${dataUltimoTreino == null ? '' : ' · ${_dataFormatada(dataUltimoTreino!)}'}',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    textAlign: TextAlign.end,
+                                    style: TextStyle(
+                                        fontSize: 11, color: textoSecundario),
+                                  ),
+                                ),
                             ],
-                          ),
-                        ],
-                        if (_temUltimoTreino) ...[
-                          const SizedBox(height: 3),
-                          Text(
-                            'Último treino: ${ultimoTreino!.trim()}${dataUltimoTreino == null ? '' : ' · ${_dataFormatada(dataUltimoTreino!)}'}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style:
-                                TextStyle(fontSize: 11, color: textoSecundario),
                           ),
                         ],
                       ],

@@ -22,6 +22,7 @@ void main() {
     expect(find.text('500 kg de volume total'), findsOneWidget);
     expect(find.text('Conheca o Eu Atleta:'), findsOneWidget);
     expect(find.text('https://eu-atleta-web-production.up.railway.app/'), findsOneWidget);
+    await tester.ensureVisible(find.text('Agora não / Fechar'));
     await tester.tap(find.text('Agora não / Fechar'));
     expect(fechou, isTrue);
     expect(tester.takeException(), isNull);

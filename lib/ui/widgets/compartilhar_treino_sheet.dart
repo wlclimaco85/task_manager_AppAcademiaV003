@@ -395,91 +395,103 @@ class _CompartilharTreinoSheetState extends State<CompartilharTreinoSheet> {
             const SizedBox(height: 12),
             RepaintBoundary(
                 key: _cardKey,
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                      color: const Color(0xFF064E3B),
-                      borderRadius: BorderRadius.circular(20)),
-                  child: Column(children: [
-                    const Text('EU ATLETA',
-                        style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w800,
-                            fontSize: 20)),
-                    const SizedBox(height: 12),
-                    if (_foto != null)
-                      ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
-                          child: Image.memory(_foto!,
-                              height: 220,
-                              width: double.infinity,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => const Icon(
-                                  Icons.broken_image_outlined,
-                                  color: Colors.white))),
-                    const SizedBox(height: 12),
-                    Text(widget.treino,
-                        textAlign: TextAlign.center,
-                        style:
-                            const TextStyle(color: Colors.white, fontSize: 18)),
-                    const SizedBox(height: 12),
-                    Text(
-                        widget.resumoPrincipal ??
-                            '${widget.minutos} min • ${widget.series} séries • RPE ${widget.rpe}/10',
-                        style: const TextStyle(color: Colors.white)),
-                    Text(
-                        widget.resumoSecundario ??
-                            '${widget.tonelagemKg.toStringAsFixed(0)} kg de volume total',
-                        style: const TextStyle(color: Colors.white)),
-                    const SizedBox(height: 12),
-                    const Text('#EuAtleta',
-                        style: TextStyle(
-                            color: Colors.white, fontWeight: FontWeight.bold)),
-                    const SizedBox(height: 6),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: Colors.black26,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: const [
-                          FaIcon(FontAwesomeIcons.instagram,
-                              color: Colors.white, size: 12),
-                          SizedBox(width: 6),
-                          Text('@euatletafitnes',
+                // 4:5 e o formato do feed do Instagram: nao e recortado ao publicar.
+                child: AspectRatio(
+                  aspectRatio: 4 / 5,
+                  child: Container(
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                        color: const Color(0xFF064E3B),
+                        borderRadius: BorderRadius.circular(20)),
+                    child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Text('EU ATLETA',
+                              style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 13)),
+                          const SizedBox(height: 6),
+                          if (_foto != null)
+                            Expanded(
+                                child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(12),
+                                    child: Image.memory(_foto!,
+                                        width: double.infinity,
+                                        fit: BoxFit.cover,
+                                        errorBuilder: (_, __, ___) => const Icon(
+                                            Icons.broken_image_outlined,
+                                            color: Colors.white))))
+                          else
+                            const Spacer(),
+                          const SizedBox(height: 8),
+                          Text(widget.treino,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                  color: Colors.white, fontSize: 12)),
+                          const SizedBox(height: 4),
+                          Text(
+                              widget.resumoPrincipal ??
+                                  '${widget.minutos} min • ${widget.series} séries • RPE ${widget.rpe}/10',
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                  color: Colors.white, fontSize: 10)),
+                          Text(
+                              widget.resumoSecundario ??
+                                  '${widget.tonelagemKg.toStringAsFixed(0)} kg de volume total',
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                  color: Colors.white, fontSize: 10)),
+                          const SizedBox(height: 6),
+                          const Text('#EuAtleta',
                               style: TextStyle(
                                   color: Colors.white,
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold)),
-                        ],
-                      ),
-                    ),
-                    if (_personalArrobaFormatado.isNotEmpty) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        'Personal: $_personalArrobaFormatado',
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600),
-                      ),
-                    ],
-                    const SizedBox(height: 6),
-                    const Text('Conheca o Eu Atleta:',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: Colors.white, fontSize: 11)),
-                    const Text(_siteOficialUrl,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 11,
-                            decoration: TextDecoration.underline)),
-                  ]),
+                          const SizedBox(height: 4),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: Colors.black26,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: const Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                FaIcon(FontAwesomeIcons.instagram,
+                                    color: Colors.white, size: 10),
+                                SizedBox(width: 5),
+                                Text('@euatletafitnes',
+                                    style: TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 9,
+                                        fontWeight: FontWeight.bold)),
+                              ],
+                            ),
+                          ),
+                          if (_personalArrobaFormatado.isNotEmpty) ...[
+                            const SizedBox(height: 3),
+                            Text('Personal: $_personalArrobaFormatado',
+                                textAlign: TextAlign.center,
+                                style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 9,
+                                    fontWeight: FontWeight.w600)),
+                          ],
+                          const SizedBox(height: 4),
+                          const Text('Conheca o Eu Atleta:',
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                  color: Colors.white, fontSize: 9)),
+                          const Text(_siteOficialUrl,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 9,
+                                  decoration: TextDecoration.underline)),
+                        ]),
+                  ),
                 )),
             if (_fotos.isNotEmpty)
               Wrap(spacing: 8, children: [

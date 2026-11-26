@@ -356,11 +356,6 @@ class _AuthenticatedHeaderShellState extends State<AuthenticatedHeaderShell> {
                                 sessao.login?.foto ??
                                 sessao.data?.codDadosPessoal?.photo ??
                                 sessao.data?.photo,
-                            perfil: podeGerenciarAlunos(sessao)
-                                ? 'Personal'
-                                : sessao.login?.tipoLogin == LoginEnum.APP_ALUNO
-                                    ? 'Aluno'
-                                    : 'Minha conta',
                             cadastroIncompleto: _cadastroIncompleto,
                             notificacoesNaoLidas: _notificacoesNaoLidas,
                             nomePersonal: _textoPerfil(perfilConta, const [
@@ -401,10 +396,13 @@ class _AuthenticatedHeaderShellState extends State<AuthenticatedHeaderShell> {
                           ),
                         ),
                         const SizedBox(width: 8),
-                        TextButton.icon(
-                          onPressed: widget.onSair,
-                          icon: const Icon(Icons.logout),
-                          label: const Text('Sair'),
+                        Semantics(
+                          label: 'Sair',
+                          button: true,
+                          child: IconButton(
+                            onPressed: widget.onSair,
+                            icon: const Icon(Icons.logout),
+                          ),
                         ),
                       ],
                     ),

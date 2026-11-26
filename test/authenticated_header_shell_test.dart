@@ -25,7 +25,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Washington Luis'), findsOneWidget);
     expect(find.text('Treinos'), findsOneWidget);
-    await tester.tap(find.text('Sair'));
+    await tester.tap(find.byIcon(Icons.logout));
     await tester.pumpAndSettle();
     expect(find.text('Washington Luis'), findsNothing);
     expect(AuthUtility.userInfo.token, isNull);
