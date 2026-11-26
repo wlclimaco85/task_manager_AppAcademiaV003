@@ -418,7 +418,7 @@ class _CompartilharTreinoSheetState extends State<CompartilharTreinoSheet> {
                                     borderRadius: BorderRadius.circular(12),
                                     child: Image.memory(_foto!,
                                         width: double.infinity,
-                                        fit: BoxFit.cover,
+                                        fit: BoxFit.contain,
                                         errorBuilder: (_, __, ___) => const Icon(
                                             Icons.broken_image_outlined,
                                             color: Colors.white))))

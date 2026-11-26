@@ -426,10 +426,12 @@ class _TreinosHubScreenState extends State<TreinosHubScreen>
                       ),
                     ),
                     Flexible(
-                      child: Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: Alignment.centerRight,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
                           OutlinedButton.icon(
                             style: OutlinedButton.styleFrom(
                               foregroundColor: GridColors.primary,
@@ -444,6 +446,7 @@ class _TreinosHubScreenState extends State<TreinosHubScreen>
                             onPressed: () =>
                                 _modalVisualizarFichaDivisao(context, div, plano),
                           ),
+                          const SizedBox(width: 8),
                           ElevatedButton.icon(
                             style: ElevatedButton.styleFrom(
                               backgroundColor: GridColors.primary,
@@ -469,7 +472,8 @@ class _TreinosHubScreenState extends State<TreinosHubScreen>
                               if (concluiu == true) _carregarDados();
                             },
                           ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ],

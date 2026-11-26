@@ -98,8 +98,7 @@ this.onDeixarPersonal,
   @override
   Widget build(BuildContext context) {
     final textoSecundario = context.appTextSecondary;
-    final mostrarResumo =
-        _temPersonal || _temUltimoTreino || minhaConexaoOnline != null;
+    final mostrarResumo = _temPersonal || _temUltimoTreino;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
@@ -215,6 +214,22 @@ this.onDeixarPersonal,
                 ),
               ),
               const SizedBox(width: 8),
+              if (minhaConexaoOnline != null) ...[
+                Semantics(
+                  label: minhaConexaoOnline! ? 'Online' : 'Offline',
+                  child: Container(
+                    width: 7,
+                    height: 7,
+                    decoration: BoxDecoration(
+                      color: minhaConexaoOnline!
+                          ? GridColors.primary
+                          : textoSecundario,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 6),
+              ],
               Badge(
                 isLabelVisible: notificacoesNaoLidas > 0,
                 label: Text(notificacoesNaoLidas > 99
@@ -298,38 +313,20 @@ this.onDeixarPersonal,
                                 ),
                             ],
                           ),
-                        if (minhaConexaoOnline != null || _temUltimoTreino) ...[
+                        if (_temUltimoTreino) ...[
                           if (_temPersonal) const SizedBox(height: 3),
                           Row(
                             children: [
-                              if (minhaConexaoOnline != null) ...[
-                                Container(
-                                  width: 7,
-                                  height: 7,
-                                  decoration: BoxDecoration(
-                                    color: minhaConexaoOnline!
-                                        ? GridColors.primary
-                                        : textoSecundario,
-                                    shape: BoxShape.circle,
-                                  ),
+                              Expanded(
+                                child: Text(
+                                  'Último treino: ${ultimoTreino!.trim()}${dataUltimoTreino == null ? '' : ' · ${_dataFormatada(dataUltimoTreino!)}'}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  textAlign: TextAlign.end,
+                                  style: TextStyle(
+                                      fontSize: 11, color: textoSecundario),
                                 ),
-                                const SizedBox(width: 5),
-                                Text(minhaConexaoOnline! ? 'Online' : 'Offline',
-                                    style: TextStyle(
-                                        fontSize: 11, color: textoSecundario)),
-                              ],
-                              const Spacer(),
-                              if (_temUltimoTreino)
-                                Flexible(
-                                  child: Text(
-                                    'Último treino: ${ultimoTreino!.trim()}${dataUltimoTreino == null ? '' : ' · ${_dataFormatada(dataUltimoTreino!)}'}',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    textAlign: TextAlign.end,
-                                    style: TextStyle(
-                                        fontSize: 11, color: textoSecundario),
-                                  ),
-                                ),
+                              ),
                             ],
                           ),
                         ],
