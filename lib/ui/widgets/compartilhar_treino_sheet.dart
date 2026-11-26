@@ -395,9 +395,9 @@ class _CompartilharTreinoSheetState extends State<CompartilharTreinoSheet> {
             const SizedBox(height: 12),
             RepaintBoundary(
                 key: _cardKey,
-                // 4:5 e o formato do feed do Instagram: nao e recortado ao publicar.
+                // 9:16 e a tela do story do Instagram: o card ocupa a tela inteira, sem faixas nem recorte.
                 child: AspectRatio(
-                  aspectRatio: 4 / 5,
+                  aspectRatio: 9 / 16,
                   child: Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(

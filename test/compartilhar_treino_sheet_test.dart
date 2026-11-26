@@ -130,6 +130,7 @@ void main() {
     expect(find.text('@euatletafitnes'), findsOneWidget);
 
     // Clicar em "Copiar legenda"
+    await tester.ensureVisible(find.text('Copiar legenda'));
     await tester.tap(find.text('Copiar legenda'));
     await tester.pumpAndSettle();
 
@@ -174,6 +175,7 @@ void main() {
     expect(find.widgetWithText(TextField, 'Marcar Personal (Instagram)'), findsOneWidget);
 
     // Copiar legenda e verificar que inclui ambos
+    await tester.ensureVisible(find.text('Copiar legenda'));
     await tester.tap(find.text('Copiar legenda'));
     await tester.pumpAndSettle();
 
@@ -209,6 +211,7 @@ void main() {
     // No card visual deriva @ana_paula_silva
     expect(find.text('Personal: @ana_paula_silva'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Copiar legenda'));
     await tester.tap(find.text('Copiar legenda'));
     await tester.pumpAndSettle();
 
