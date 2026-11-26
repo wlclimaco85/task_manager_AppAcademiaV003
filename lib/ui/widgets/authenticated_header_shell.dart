@@ -393,15 +393,7 @@ class _AuthenticatedHeaderShellState extends State<AuthenticatedHeaderShell> {
                             onCadastroIncompleto:
                                 _avisarAvaliacaoInicialPendente,
                             onNotificacoes: _abrirNotificacoes,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Semantics(
-                          label: 'Sair',
-                          button: true,
-                          child: IconButton(
-                            onPressed: widget.onSair,
-                            icon: const Icon(Icons.logout),
+                            onSair: widget.onSair,
                           ),
                         ),
                       ],

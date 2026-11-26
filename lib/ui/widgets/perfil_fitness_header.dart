@@ -20,6 +20,7 @@ final VoidCallback? onDeixarPersonal;
   final VoidCallback? onEditar;
   final VoidCallback? onCadastroIncompleto;
   final VoidCallback? onNotificacoes;
+  final VoidCallback? onSair;
 
   const PerfilFitnessHeader({
     super.key,
@@ -37,6 +38,7 @@ this.onDeixarPersonal,
     this.onEditar,
     this.onCadastroIncompleto,
     this.onNotificacoes,
+    this.onSair,
   });
 
   String get _nomeExibido => nome.trim().isEmpty ? 'Minha conta' : nome.trim();
@@ -231,6 +233,16 @@ this.onDeixarPersonal,
                   ),
                 ),
               ),
+              if (onSair != null)
+                Semantics(
+                  label: 'Sair',
+                  button: true,
+                  child: IconButton(
+                    onPressed: onSair,
+                    icon: const Icon(Icons.logout),
+                    color: context.appText,
+                  ),
+                ),
             ],
           ),
           if (mostrarResumo) ...[
