@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:task_manager_flutter/data/models/fitness/exercicio_model.dart';
 import 'package:task_manager_flutter/data/services/personal_gestao_offline_repository.dart';
 import 'package:task_manager_flutter/data/models/auth_utility.dart';
 import 'package:task_manager_flutter/data/constants/custom_colors.dart';
@@ -12,12 +13,16 @@ class MontadorTreinoScreen extends StatefulWidget {
   final PlanoTreinoModel? planoParaEditar;
   final String? alunoId;
   final String? alunoNome;
+  final List<ExercicioModel> novosExercicios;
+  final String? contaDoRascunho;
 
   const MontadorTreinoScreen({
     super.key,
     this.planoParaEditar,
     this.alunoId,
     this.alunoNome,
+    this.novosExercicios = const [],
+    this.contaDoRascunho,
   });
 
   @override
@@ -267,7 +272,7 @@ class _MontadorTreinoScreenState extends State<MontadorTreinoScreen>
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.directions_run_outlined, size: 48, color: GridColors.textMuted),
+                        const Icon(Icons.directions_run_outlined, size: 48, color: GridColors.textMuted),
                         const SizedBox(height: 12),
                         Text(
                           'Nenhum exercício no Treino ${divisao.letra}',
@@ -557,6 +562,12 @@ class _MontadorTreinoScreenState extends State<MontadorTreinoScreen>
   }
 
   Future<void> _salvarPlano() async {
+    final contaAtual = AuthUtility.userInfo.login?.id?.toString();
+    if (contaAtual == null || contaAtual.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Entre na sua conta para salvar a ficha.')));
+      return;
+    }
     if (_tituloController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Por favor, informe o título da ficha.')),
@@ -567,9 +578,9 @@ class _MontadorTreinoScreenState extends State<MontadorTreinoScreen>
     final plano = PlanoTreinoModel(
       id: widget.planoParaEditar?.id ?? 'plano_${DateTime.now().millisecondsSinceEpoch}',
       alunoId: widget.alunoId ?? widget.planoParaEditar?.alunoId ??
-          AuthUtility.userInfo.login?.id?.toString() ?? 'aluno_demo',
+          contaAtual,
       alunoNome: widget.alunoNome ?? widget.planoParaEditar?.alunoNome ??
-          AuthUtility.userInfo.login?.nome ?? 'Aluno Demonstração',
+          AuthUtility.userInfo.login?.nome ?? '',
       personalId: widget.planoParaEditar?.personalId ?? '',
       titulo: _tituloController.text.trim(),
       objetivo: _objetivoController.text.trim(),
@@ -579,10 +590,27 @@ class _MontadorTreinoScreenState extends State<MontadorTreinoScreen>
       ativo: true,
     );
 
-    await _repository.salvarPlanoTreino(plano);
+    if (widget.contaDoRascunho != null && widget.contaDoRascunho != contaAtual) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Sua conta mudou. Abra a ficha novamente.')));
+      }
+      return;
+    }
+    final usados = _divisoes.expand((d) => d.exercicios)
+        .map((e) => e.exercicioId).toSet();
+    for (final ex in widget.novosExercicios.where((e) => usados.contains(e.id))) {
+      if (AuthUtility.userInfo.login?.id?.toString() != contaAtual) return;
+      await _repository.addExercicio(ex);
+    }
+    if (AuthUtility.userInfo.login?.id?.toString() != contaAtual) return;
     bool publicado = true;
     if (widget.alunoId != null) {
-      publicado = await PersonalGestaoOfflineRepository().publicarTreino(widget.alunoId!,plano);
+      final gestao = PersonalGestaoOfflineRepository();
+      await gestao.salvarRascunhoTreinoAluno(widget.alunoId!, plano);
+      publicado = await gestao.publicarTreino(widget.alunoId!, plano);
+    } else {
+      await _repository.salvarPlanoTreino(plano);
     }
 
     if (mounted) {

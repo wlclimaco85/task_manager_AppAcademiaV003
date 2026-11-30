@@ -134,6 +134,27 @@ class PersonalGestaoOfflineRepository {
         .toList();
   }
 
+  Future<void> salvarRascunhoTreinoAluno(String alunoId, PlanoTreinoModel plano) async {
+    if (plano.alunoId != alunoId) throw StateError('A ficha pertence a outro aluno.');
+    final key = FitnessContaSync.chave('personal_fichas_aluno_$alunoId');
+    final prefs = await SharedPreferences.getInstance();
+    final lista = (jsonDecode(prefs.getString(key) ?? '[]') as List).map((e)=>Map<String,dynamic>.from(e)).toList();
+    lista.removeWhere((e)=>e['id']==plano.id);
+    lista.insert(0, plano.toMap());
+    if (!await prefs.setString(key,jsonEncode(lista))) throw StateError('Não foi possível salvar o rascunho do aluno.');
+  }
+  Future<List<PlanoTreinoModel>> getFichasAluno(String alunoId) async {
+    final key=FitnessContaSync.chave('personal_fichas_aluno_$alunoId');
+    final prefs=await SharedPreferences.getInstance();
+    final remoto=await _lerRemoto('/alunos/$alunoId/fichas');
+    if (key!=FitnessContaSync.chave('personal_fichas_aluno_$alunoId')) throw StateError('A conta mudou.');
+    final locais=(jsonDecode(prefs.getString(key) ?? '[]') as List).map((e)=>Map<String,dynamic>.from(e));
+    final porId={for(final p in remoto??<Map<String,dynamic>>[])p['id']:p};
+    // Um rascunho local ainda não publicado preserva suas edições.
+    for(final p in locais){porId[p['id']]=p;}
+    return porId.values.map(PlanoTreinoModel.fromMap).toList();
+  }
+
   Future<bool> publicarTreino(String alunoId, PlanoTreinoModel plano) async {
     final caminho = '/alunos/$alunoId/planos/${plano.id}';
     await _enfileirar(caminho, plano.toMap());
