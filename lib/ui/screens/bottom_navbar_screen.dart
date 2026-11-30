@@ -1,3 +1,10 @@
+import 'package:task_manager_flutter/ui/widgets/agenda_avaliacoes_lista.dart';
+import 'dart:async';
+import 'package:task_manager_flutter/data/models/auth_utility.dart';
+import 'package:task_manager_flutter/data/services/compartilhamento_aluno_service.dart';
+import 'package:task_manager_flutter/ui/widgets/permissoes_aluno_dialog.dart';
+import 'package:task_manager_flutter/ui/screens/fitness/area_aluno_screen.dart';
+import 'package:task_manager_flutter/ui/screens/meus_dados_fitness_screen.dart';
 import 'package:task_manager_flutter/ui/screens/fitness/meu_perfil_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:task_manager_flutter/ui/widgets/fitness_graficos_hub.dart';
@@ -15,7 +22,6 @@ import 'package:task_manager_flutter/ui/screens/personal_workspace_screen.dart';
 import 'package:task_manager_flutter/ui/screens/sem_acesso_screen.dart';
 import 'package:task_manager_flutter/ui/screens/alimento_grid_screen_dynamic.dart';
 import 'package:task_manager_flutter/ui/screens/objetivo_grid_screen_dynamic.dart';
-import 'package:task_manager_flutter/ui/screens/avaliacao_fisica_grid_screen_dynamic.dart';
 import 'package:task_manager_flutter/ui/screens/grupo_muscular_grid_screen_dynamic.dart';
 import 'package:task_manager_flutter/ui/screens/modalidade_grid_screen_dynamic.dart';
 import 'package:task_manager_flutter/ui/screens/fitness/treinos_hub_screen.dart';
@@ -33,6 +39,68 @@ class BottomNavBarScreen extends StatefulWidget {
 
 class _BottomNavBarScreenState extends State<BottomNavBarScreen> {
   int selectedIndex = 0;
+  Timer? _avisosTimer;
+  bool _verificandoAvisos = false;
+  final _avisosExibidos = <String>{};
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _verificarAvisos());
+    _avisosTimer = Timer.periodic(
+      const Duration(minutes: 1),
+      (_) => _verificarAvisos(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _avisosTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _verificarAvisos() async {
+    if (_verificandoAvisos || !mounted) return;
+    final id = AuthUtility.userInfo.login?.id;
+    if (id == null) return;
+    _verificandoAvisos = true;
+    final service = CompartilhamentoAlunoService();
+    try {
+      if (!podeGerenciarAlunos()) {
+        final pedidos = await service.listar('/compartilhamento/pedidos');
+        for (final p in pedidos.where((p) => p['respondido'] != true)) {
+          if (!mounted || AuthUtility.userInfo.login?.id != id) return;
+          await mostrarPermissoesAluno(context, p);
+        }
+      }
+      final agenda = await service.listar(
+        podeGerenciarAlunos()
+            ? '/personal/avaliacoes/agendamentos'
+            : '/compartilhamento/agenda',
+      );
+      if (!mounted || AuthUtility.userInfo.login?.id != id) return;
+      final agora = DateTime.now();
+      for (final a in agenda) {
+        final data = DateTime.tryParse(a['dataHora']?.toString() ?? '');
+        final chave = '$id:${a['id']}:${a['dataHora']}';
+        if (data == null ||
+            data.isBefore(agora.subtract(const Duration(days: 1))) ||
+            data.isAfter(agora.add(const Duration(days: 7))) ||
+            !_avisosExibidos.add(chave)) continue;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            duration: const Duration(seconds: 10),
+            content: Text(
+              'Avaliação física ${a['nomeAluno'] ?? a['personalNome'] ?? ''}: ${data.day}/${data.month} às ${data.hour.toString().padLeft(2, '0')}:${data.minute.toString().padLeft(2, '0')}',
+            ),
+          ),
+        );
+      }
+    } catch (_) {
+      /* indisponibilidade temporária não impede o uso do app */
+    } finally {
+      _verificandoAvisos = false;
+    }
+  }
 
   List<_FitnessNavItem> _navItems(SecurityMatrix sec) {
     return [
@@ -60,11 +128,13 @@ class _BottomNavBarScreenState extends State<BottomNavBarScreen> {
           screen: TreinosHubScreen(),
         ),
       if (sec.canView(AppScreen.atividades))
-        const _FitnessNavItem(
+        _FitnessNavItem(
           label: 'Atividade',
           icon: Icons.insights_outlined,
           selectedIcon: Icons.insights,
-          screen: AtividadeScreen(),
+          screen: podeGerenciarAlunos()
+              ? const SelecionarAlunoAreaScreen(tipo: 'atividade')
+              : const AtividadeScreen(),
         ),
       const _FitnessNavItem(
         label: 'Mais',
@@ -106,8 +176,9 @@ class _BottomNavBarScreenState extends State<BottomNavBarScreen> {
               backgroundColor: GridColors.card,
               indicatorColor: GridColors.primarySubtle,
               selectedIconTheme: const IconThemeData(color: GridColors.primary),
-              unselectedIconTheme:
-                  const IconThemeData(color: GridColors.textSecondary),
+              unselectedIconTheme: const IconThemeData(
+                color: GridColors.textSecondary,
+              ),
               selectedLabelTextStyle: const TextStyle(
                 color: GridColors.primary,
                 fontWeight: FontWeight.w700,
@@ -153,7 +224,10 @@ class _BottomNavBarScreenState extends State<BottomNavBarScreen> {
               ],
             ),
             const VerticalDivider(
-                thickness: 1, width: 1, color: GridColors.divider),
+              thickness: 1,
+              width: 1,
+              color: GridColors.divider,
+            ),
             Expanded(
               child: activeItem.opensMenu
                   ? navItems.first.screen
@@ -189,8 +263,10 @@ class _BottomNavBarScreenState extends State<BottomNavBarScreen> {
               for (final item in navItems)
                 NavigationDestination(
                   icon: Icon(item.icon, color: GridColors.textSecondary),
-                  selectedIcon:
-                      Icon(item.selectedIcon, color: GridColors.primary),
+                  selectedIcon: Icon(
+                    item.selectedIcon,
+                    color: GridColors.primary,
+                  ),
                   label: item.label,
                 ),
             ],
@@ -208,9 +284,50 @@ class _BottomNavBarScreenState extends State<BottomNavBarScreen> {
   }
 
   void _openFitnessAction(_FitnessAction action, SecurityMatrix sec) {
+    const areas = {
+      'Dieta': 'dietas',
+      'Suplementos': 'suplementos',
+      'Medicamentos': 'medicamentos',
+      'Exames': 'exames',
+      'Atividade': 'atividade',
+      'Corpo': 'corpo',
+      'Metas': 'metas',
+      'Avaliacao fisica': 'avaliacoes',
+    };
+    if (podeGerenciarAlunos() && areas.containsKey(action.title)) {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => SelecionarAlunoAreaScreen(tipo: areas[action.title]!),
+        ),
+      );
+      return;
+    }
+
     switch (action.title) {
+      case 'Avaliações agendadas':
+        Navigator.push(context,
+            MaterialPageRoute(builder: (_) => const AgendaAvaliacoesScreen()));
+        break;
+      case 'Meus dados':
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const MeusDadosFitnessScreen()),
+        );
+        break;
+      case 'Acesso do meu personal':
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const PermissoesPersonalScreen()),
+        );
+        break;
       case 'Meu perfil':
-        Navigator.push(context, MaterialPageRoute(builder: (_) => const FitnessMenuPage(child: MeuPerfilScreen())));
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => const FitnessMenuPage(child: MeuPerfilScreen()),
+          ),
+        );
         break;
       case 'Academias':
         _openDynamicGrid('academia', sec, AppScreen.academias);
@@ -219,14 +336,19 @@ class _BottomNavBarScreenState extends State<BottomNavBarScreen> {
         Navigator.push(
           context,
           MaterialPageRoute(
-              builder: (_) => const FitnessMenuPage(child: ContratarProfissionalScreen())),
+            builder: (_) =>
+                const FitnessMenuPage(child: ContratarProfissionalScreen()),
+          ),
         );
         break;
       case 'Alunos do personal':
         if (!podeGerenciarAlunos()) return;
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => const FitnessMenuPage(child: PersonalWorkspaceScreen())),
+          MaterialPageRoute(
+            builder: (_) =>
+                const FitnessMenuPage(child: PersonalWorkspaceScreen()),
+          ),
         );
         break;
       case 'Dieta':
@@ -235,7 +357,9 @@ class _BottomNavBarScreenState extends State<BottomNavBarScreen> {
         Navigator.push(
           context,
           MaterialPageRoute(
-              builder: (_) => const FitnessMenuPage(child: NutricaoProtocolosHubScreen())),
+            builder: (_) =>
+                const FitnessMenuPage(child: NutricaoProtocolosHubScreen()),
+          ),
         );
         break;
 
@@ -243,74 +367,102 @@ class _BottomNavBarScreenState extends State<BottomNavBarScreen> {
         Navigator.push(
           context,
           MaterialPageRoute(
-              builder: (_) => const FitnessMenuPage(child: ExamesClinicosHubScreen())),
+            builder: (_) =>
+                const FitnessMenuPage(child: ExamesClinicosHubScreen()),
+          ),
         );
         break;
       case 'Treinos':
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => const FitnessMenuPage(child: TreinosHubScreen())),
+          MaterialPageRoute(
+            builder: (_) => const FitnessMenuPage(child: TreinosHubScreen()),
+          ),
         );
         break;
       case 'Atividade':
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => const FitnessMenuPage(child: AtividadeScreen())),
+          MaterialPageRoute(
+            builder: (_) => const FitnessMenuPage(child: AtividadeScreen()),
+          ),
         );
         break;
       case 'Sono':
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => const FitnessMenuPage(child: SonoScreen())),
+          MaterialPageRoute(
+            builder: (_) => const FitnessMenuPage(child: SonoScreen()),
+          ),
         );
         break;
       case 'Batimentos':
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => const FitnessMenuPage(child: BatimentosScreen())),
+          MaterialPageRoute(
+            builder: (_) => const FitnessMenuPage(child: BatimentosScreen()),
+          ),
         );
         break;
       case 'Corpo':
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => const FitnessMenuPage(child: CorpoScreen())),
+          MaterialPageRoute(
+            builder: (_) => const FitnessMenuPage(child: CorpoScreen()),
+          ),
         );
         break;
       case 'Metas':
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => const FitnessMenuPage(child: MetasScreen())),
+          MaterialPageRoute(
+            builder: (_) => const FitnessMenuPage(child: MetasScreen()),
+          ),
         );
         break;
       case 'Alimentos':
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => const FitnessMenuPage(child: AlimentoScreenDynamic())),
+          MaterialPageRoute(
+            builder: (_) =>
+                const FitnessMenuPage(child: AlimentoScreenDynamic()),
+          ),
         );
         break;
       case 'Objetivos':
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => const FitnessMenuPage(child: ObjetivoScreenDynamic())),
+          MaterialPageRoute(
+            builder: (_) =>
+                const FitnessMenuPage(child: ObjetivoScreenDynamic()),
+          ),
         );
         break;
       case 'Avaliacao fisica':
         Navigator.push(
           context,
           MaterialPageRoute(
-              builder: (_) => const FitnessMenuPage(child: AvaliacaoFisicaProScreen())),
+            builder: (_) =>
+                const FitnessMenuPage(child: AvaliacaoFisicaProScreen()),
+          ),
         );
         break;
       case 'Grupo muscular':
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => const FitnessMenuPage(child: GrupoMuscularScreenDynamic())),
+          MaterialPageRoute(
+            builder: (_) =>
+                const FitnessMenuPage(child: GrupoMuscularScreenDynamic()),
+          ),
         );
         break;
       case 'Modalidades':
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => const FitnessMenuPage(child: ModalidadeScreenDynamic())),
+          MaterialPageRoute(
+            builder: (_) =>
+                const FitnessMenuPage(child: ModalidadeScreenDynamic()),
+          ),
         );
         break;
       case 'Sair':
@@ -323,13 +475,15 @@ class _BottomNavBarScreenState extends State<BottomNavBarScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => FitnessMenuPage(child: DynamicGridDynamicScreen(
-          key: ValueKey('fitness_dynamic_$telaNome'),
-          telaNome: telaNome,
-          hasPermission: (permission) =>
-              _hasPermissionFor(sec, screen, permission),
-          storageKey: 'fitness_dynamic_$telaNome',
-        )),
+        builder: (_) => FitnessMenuPage(
+          child: DynamicGridDynamicScreen(
+            key: ValueKey('fitness_dynamic_$telaNome'),
+            telaNome: telaNome,
+            hasPermission: (permission) =>
+                _hasPermissionFor(sec, screen, permission),
+            storageKey: 'fitness_dynamic_$telaNome',
+          ),
+        ),
       ),
     );
   }
@@ -384,7 +538,9 @@ class _BottomNavBarScreenState extends State<BottomNavBarScreen> {
             const _FitnessAction(Icons.medication_liquid, 'Suplementos'),
           if (sec.canView(AppScreen.medicamentos))
             const _FitnessAction(
-                Icons.medical_services_outlined, 'Medicamentos'),
+              Icons.medical_services_outlined,
+              'Medicamentos',
+            ),
           if (sec.canView(AppScreen.exames))
             const _FitnessAction(Icons.biotech_outlined, 'Exames'),
         ],
@@ -407,7 +563,9 @@ class _BottomNavBarScreenState extends State<BottomNavBarScreen> {
         actions: [
           if (sec.canView(AppScreen.grupoMuscular))
             const _FitnessAction(
-                Icons.accessibility_new_outlined, 'Grupo muscular'),
+              Icons.accessibility_new_outlined,
+              'Grupo muscular',
+            ),
           if (sec.canView(AppScreen.modalidades))
             const _FitnessAction(Icons.sports_outlined, 'Modalidades'),
         ],
@@ -416,6 +574,9 @@ class _BottomNavBarScreenState extends State<BottomNavBarScreen> {
         title: 'Conta',
         actions: [
           _FitnessAction(Icons.manage_accounts_outlined, 'Meu perfil'),
+          _FitnessAction(Icons.folder_shared_outlined, 'Meus dados'),
+          _FitnessAction(Icons.shield_outlined, 'Acesso do meu personal'),
+          _FitnessAction(Icons.event_available, 'Avaliações agendadas'),
           _FitnessAction(Icons.logout, 'Sair', danger: true),
         ],
       ),
@@ -518,7 +679,9 @@ class _BottomNavBarScreenState extends State<BottomNavBarScreen> {
         const _FitnessAction(Icons.assignment_outlined, 'Avaliacao fisica'),
       if (sec.canView(AppScreen.grupoMuscular))
         const _FitnessAction(
-            Icons.accessibility_new_outlined, 'Grupo muscular'),
+          Icons.accessibility_new_outlined,
+          'Grupo muscular',
+        ),
       if (sec.canView(AppScreen.modalidades))
         const _FitnessAction(Icons.sports_outlined, 'Modalidades'),
     ];
@@ -527,10 +690,7 @@ class _BottomNavBarScreenState extends State<BottomNavBarScreen> {
 
 // ignore: unused_element
 class _FitnessHubScreen extends StatelessWidget {
-  const _FitnessHubScreen({
-    required this.modules,
-    required this.onOpenModule,
-  });
+  const _FitnessHubScreen({required this.modules, required this.onOpenModule});
 
   final List<_FitnessAction> modules;
   final ValueChanged<_FitnessAction> onOpenModule;
@@ -676,8 +836,9 @@ class _TodaySummaryCard extends StatelessWidget {
                   value: summary?.weeklyProgress ?? 0,
                   minHeight: 9,
                   backgroundColor: Colors.white.withValues(alpha: 0.22),
-                  valueColor:
-                      const AlwaysStoppedAnimation(GridColors.secondary),
+                  valueColor: const AlwaysStoppedAnimation(
+                    GridColors.secondary,
+                  ),
                 ),
               ),
               const SizedBox(height: 8),
@@ -696,10 +857,7 @@ class _TodaySummaryCard extends StatelessWidget {
 }
 
 class _SummaryMetric extends StatelessWidget {
-  const _SummaryMetric({
-    required this.value,
-    required this.label,
-  });
+  const _SummaryMetric({required this.value, required this.label});
 
   final String value;
   final String label;
@@ -731,10 +889,7 @@ class _SummaryMetric extends StatelessWidget {
 }
 
 class _FitnessModuleTile extends StatelessWidget {
-  const _FitnessModuleTile({
-    required this.action,
-    required this.onTap,
-  });
+  const _FitnessModuleTile({required this.action, required this.onTap});
 
   final _FitnessAction action;
   final VoidCallback onTap;
@@ -792,10 +947,7 @@ class _FitnessModuleTile extends StatelessWidget {
 }
 
 class _FitnessSectionView extends StatelessWidget {
-  const _FitnessSectionView({
-    required this.section,
-    required this.onTap,
-  });
+  const _FitnessSectionView({required this.section, required this.onTap});
 
   final _FitnessMenuSection section;
   final ValueChanged<_FitnessAction> onTap;
@@ -840,10 +992,7 @@ class _FitnessSectionView extends StatelessWidget {
 }
 
 class _FitnessMenuButton extends StatelessWidget {
-  const _FitnessMenuButton({
-    required this.action,
-    required this.onTap,
-  });
+  const _FitnessMenuButton({required this.action, required this.onTap});
 
   final _FitnessAction action;
   final VoidCallback onTap;
@@ -1055,9 +1204,10 @@ class _EnhancedFitnessHubScreenState extends State<_EnhancedFitnessHubScreen> {
                       final hidden = state.cardOrder
                           .where(state.hiddenCards.contains)
                           .toList();
-                      await Fitness360LocalStore.saveHomeCardOrder(
-                        [...reordered, ...hidden],
-                      );
+                      await Fitness360LocalStore.saveHomeCardOrder([
+                        ...reordered,
+                        ...hidden,
+                      ]);
                       setState(_reload);
                     },
                     itemBuilder: (context, index) {
@@ -1554,21 +1704,14 @@ class _FitnessNavItem {
 }
 
 class _FitnessMenuSection {
-  const _FitnessMenuSection({
-    required this.title,
-    required this.actions,
-  });
+  const _FitnessMenuSection({required this.title, required this.actions});
 
   final String title;
   final List<_FitnessAction> actions;
 }
 
 class _FitnessAction {
-  const _FitnessAction(
-    this.icon,
-    this.title, {
-    this.danger = false,
-  });
+  const _FitnessAction(this.icon, this.title, {this.danger = false});
 
   final IconData icon;
   final String title;

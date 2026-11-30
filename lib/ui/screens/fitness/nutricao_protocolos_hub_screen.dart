@@ -98,7 +98,8 @@ class _NutricaoProtocolosHubScreenState
         ),
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator(color: GridColors.primary))
+          ? const Center(
+              child: CircularProgressIndicator(color: GridColors.primary))
           : Center(
               child: ConstrainedBox(
                 constraints: BoxConstraints(
@@ -141,7 +142,8 @@ class _NutricaoProtocolosHubScreenState
                 ),
                 Text(
                   '${_dietas.length} plano(s) cadastrado(s)',
-                  style: const TextStyle(color: GridColors.textSecondary, fontSize: 12),
+                  style: const TextStyle(
+                      color: GridColors.textSecondary, fontSize: 12),
                 ),
               ],
             ),
@@ -149,7 +151,8 @@ class _NutricaoProtocolosHubScreenState
               style: ElevatedButton.styleFrom(
                 backgroundColor: GridColors.primary,
                 foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
               ),
               icon: const Icon(Icons.add, size: 18),
               label: const Text('Nova Dieta'),
@@ -160,7 +163,8 @@ class _NutricaoProtocolosHubScreenState
         const SizedBox(height: 16),
 
         if (_dietas.isEmpty)
-          _buildEmptyCard('Nenhuma dieta cadastrada.', Icons.restaurant_outlined)
+          _buildEmptyCard(
+              'Nenhuma dieta cadastrada.', Icons.restaurant_outlined)
         else
           for (final dieta in _dietas) _buildCardDieta(dieta),
       ],
@@ -176,7 +180,8 @@ class _NutricaoProtocolosHubScreenState
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: GridColors.inputBorder),
         boxShadow: const [
-          BoxShadow(color: GridColors.shadow, blurRadius: 10, offset: Offset(0, 4)),
+          BoxShadow(
+              color: GridColors.shadow, blurRadius: 10, offset: Offset(0, 4)),
         ],
       ),
       child: Column(
@@ -199,21 +204,27 @@ class _NutricaoProtocolosHubScreenState
                     const SizedBox(height: 4),
                     Text(
                       '📅 Vigência: ${dieta.dataInicio} ${dieta.dataFim != null ? 'até ${dieta.dataFim}' : '(Em andamento)'}',
-                      style: const TextStyle(color: GridColors.textSecondary, fontSize: 12),
+                      style: const TextStyle(
+                          color: GridColors.textSecondary, fontSize: 12),
                     ),
                   ],
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: dieta.ativa ? GridColors.primarySubtle : const Color(0xFFF1F5F9),
+                  color: dieta.ativa
+                      ? GridColors.primarySubtle
+                      : const Color(0xFFF1F5F9),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
                   dieta.ativa ? 'Ativa' : 'Encerrada',
                   style: TextStyle(
-                    color: dieta.ativa ? GridColors.primary : GridColors.textSecondary,
+                    color: dieta.ativa
+                        ? GridColors.primary
+                        : GridColors.textSecondary,
                     fontWeight: FontWeight.w700,
                     fontSize: 11,
                   ),
@@ -221,9 +232,12 @@ class _NutricaoProtocolosHubScreenState
               ),
             ],
           ),
-          Align(alignment:Alignment.centerRight,child:TextButton.icon(
-            onPressed:()=>_abrirDialogCriarDieta(dieta),icon:const Icon(Icons.edit_outlined,size:16),
-            label:const Text('Editar refeições e alimentos'))),
+          Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                  onPressed: () => _abrirDialogCriarDieta(dieta),
+                  icon: const Icon(Icons.edit_outlined, size: 16),
+                  label: const Text('Editar refeições e alimentos'))),
           Align(
             alignment: Alignment.centerRight,
             child: TextButton.icon(
@@ -234,7 +248,9 @@ class _NutricaoProtocolosHubScreenState
                 context,
                 nomeArquivo: nomeArquivoPdf('Dieta', dieta.titulo),
                 gerar: () async {
-                  final alimentos = {for (final a in await _repository.getAlimentos()) a.id: a};
+                  final alimentos = {
+                    for (final a in await _repository.getAlimentos()) a.id: a
+                  };
                   return FichaDietaPdf.dieta(
                     dieta,
                     alunoNome: AuthUtility.userInfo.login?.nome ?? '',
@@ -260,10 +276,26 @@ class _NutricaoProtocolosHubScreenState
               spacing: 16,
               runSpacing: 12,
               children: [
-                _buildMacroItem('Calorias', _valorMacro(dieta.totalCaloriasReal, dieta.caloriasMeta, 'kcal'), const Color(0xFFEA580C)),
-                _buildMacroItem('Proteínas', _valorMacro(dieta.totalProteinasReal, dieta.proteinasMeta, 'g'), const Color(0xFF059669)),
-                _buildMacroItem('Carbos', _valorMacro(dieta.totalCarboidratosReal, dieta.carboidratosMeta, 'g'), const Color(0xFF2563EB)),
-                _buildMacroItem('Gorduras', _valorMacro(dieta.totalGordurasReal, dieta.gordurasMeta, 'g'), const Color(0xFFD97706)),
+                _buildMacroItem(
+                    'Calorias',
+                    _valorMacro(
+                        dieta.totalCaloriasReal, dieta.caloriasMeta, 'kcal'),
+                    const Color(0xFFEA580C)),
+                _buildMacroItem(
+                    'Proteínas',
+                    _valorMacro(
+                        dieta.totalProteinasReal, dieta.proteinasMeta, 'g'),
+                    const Color(0xFF059669)),
+                _buildMacroItem(
+                    'Carbos',
+                    _valorMacro(dieta.totalCarboidratosReal,
+                        dieta.carboidratosMeta, 'g'),
+                    const Color(0xFF2563EB)),
+                _buildMacroItem(
+                    'Gorduras',
+                    _valorMacro(
+                        dieta.totalGordurasReal, dieta.gordurasMeta, 'g'),
+                    const Color(0xFFD97706)),
               ],
             ),
           ),
@@ -271,7 +303,10 @@ class _NutricaoProtocolosHubScreenState
 
           // Refeições da Dieta
           const Text('Refeições Prescritas:',
-              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: GridColors.textPrimary)),
+              style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13,
+                  color: GridColors.textPrimary)),
           const SizedBox(height: 8),
 
           for (final ref in dieta.refeicoes)
@@ -290,14 +325,19 @@ class _NutricaoProtocolosHubScreenState
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text('${ref.nome} (${ref.horario})',
-                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                        style: const TextStyle(
+                            fontWeight: FontWeight.w700, fontSize: 13)),
                     Text('${ref.totalCalorias.toStringAsFixed(0)} kcal',
-                        style: const TextStyle(color: GridColors.primary, fontWeight: FontWeight.w700, fontSize: 12)),
+                        style: const TextStyle(
+                            color: GridColors.primary,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 12)),
                   ],
                 ),
                 subtitle: Text(
                   '${ref.itens.length} alimento(s) • P: ${ref.totalProteinas.toStringAsFixed(0)}g C: ${ref.totalCarboidratos.toStringAsFixed(0)}g G: ${ref.totalGorduras.toStringAsFixed(0)}g',
-                  style: const TextStyle(color: GridColors.textSecondary, fontSize: 11),
+                  style: const TextStyle(
+                      color: GridColors.textSecondary, fontSize: 11),
                 ),
                 children: [
                   for (final item in ref.itens)
@@ -305,17 +345,20 @@ class _NutricaoProtocolosHubScreenState
                       padding: const EdgeInsets.symmetric(vertical: 4),
                       child: Row(
                         children: [
-                          const Icon(Icons.circle, size: 6, color: GridColors.primary),
+                          const Icon(Icons.circle,
+                              size: 6, color: GridColors.primary),
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
                               '${item.alimentoNome} (${item.quantidadeGramas.toStringAsFixed(0)}g)',
-                              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                              style: const TextStyle(
+                                  fontSize: 12, fontWeight: FontWeight.w600),
                             ),
                           ),
                           Text(
                             '${item.calorias.toStringAsFixed(0)} kcal (P:${item.proteinas.toStringAsFixed(0)}g C:${item.carboidratos.toStringAsFixed(0)}g G:${item.gorduras.toStringAsFixed(0)}g)',
-                            style: const TextStyle(fontSize: 11, color: GridColors.textSecondary),
+                            style: const TextStyle(
+                                fontSize: 11, color: GridColors.textSecondary),
                           ),
                         ],
                       ),
@@ -328,16 +371,26 @@ class _NutricaoProtocolosHubScreenState
     );
   }
 
-  String _valorMacro(double valor, double meta, String unidade) =>
-      meta > 0 ? valor.toStringAsFixed(0)+' / '+meta.toStringAsFixed(0)+' '+unidade
-          : valor.toStringAsFixed(0)+' '+unidade+' (sem meta)';
+  String _valorMacro(double valor, double meta, String unidade) => meta > 0
+      ? valor.toStringAsFixed(0) +
+          ' / ' +
+          meta.toStringAsFixed(0) +
+          ' ' +
+          unidade
+      : valor.toStringAsFixed(0) + ' ' + unidade + ' (sem meta)';
 
   Widget _buildMacroItem(String label, String valor, Color color) {
     return Column(
       children: [
-        Text(label, style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.w700)),
+        Text(label,
+            style: TextStyle(
+                color: color, fontSize: 11, fontWeight: FontWeight.w700)),
         const SizedBox(height: 2),
-        Text(valor, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: GridColors.textPrimary)),
+        Text(valor,
+            style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w800,
+                color: GridColors.textPrimary)),
       ],
     );
   }
@@ -365,7 +418,8 @@ class _NutricaoProtocolosHubScreenState
                 ),
                 Text(
                   '${_medicamentos.length} protocolo(s) de compostos',
-                  style: const TextStyle(color: GridColors.textSecondary, fontSize: 12),
+                  style: const TextStyle(
+                      color: GridColors.textSecondary, fontSize: 12),
                 ),
               ],
             ),
@@ -373,7 +427,8 @@ class _NutricaoProtocolosHubScreenState
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFFEF4444), // Red
                 foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
               ),
               icon: const Icon(Icons.add, size: 18),
               label: const Text('Novo Protocolo'),
@@ -382,9 +437,9 @@ class _NutricaoProtocolosHubScreenState
           ],
         ),
         const SizedBox(height: 16),
-
         if (_medicamentos.isEmpty)
-          _buildEmptyCard('Nenhum medicamento ou composto em uso.', Icons.medication_outlined)
+          _buildEmptyCard('Nenhum medicamento ou composto em uso.',
+              Icons.medication_outlined)
         else
           for (final med in _medicamentos) _buildCardMedicamento(med),
       ],
@@ -393,7 +448,8 @@ class _NutricaoProtocolosHubScreenState
 
   Widget _buildCardMedicamento(MedicamentoProtocoloModel med) {
     final isErgogenico = med.categoria == 'ergogenico_ciclo';
-    final corDestaque = isErgogenico ? const Color(0xFFEF4444) : const Color(0xFF3B82F6);
+    final corDestaque =
+        isErgogenico ? const Color(0xFFEF4444) : const Color(0xFF3B82F6);
 
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
@@ -403,7 +459,8 @@ class _NutricaoProtocolosHubScreenState
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: corDestaque.withValues(alpha: 0.3)),
         boxShadow: const [
-          BoxShadow(color: GridColors.shadow, blurRadius: 10, offset: Offset(0, 4)),
+          BoxShadow(
+              color: GridColors.shadow, blurRadius: 10, offset: Offset(0, 4)),
         ],
       ),
       child: Column(
@@ -421,7 +478,8 @@ class _NutricaoProtocolosHubScreenState
                         color: corDestaque.withValues(alpha: 0.1),
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(Icons.medication, color: corDestaque, size: 20),
+                      child:
+                          Icon(Icons.medication, color: corDestaque, size: 20),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
@@ -437,17 +495,24 @@ class _NutricaoProtocolosHubScreenState
                           ),
                           Text(
                             '${med.dosagem} • ${med.frequencia} (${med.viaAdministracao})',
-                            style: TextStyle(color: corDestaque, fontSize: 12, fontWeight: FontWeight.w700),
+                            style: TextStyle(
+                                color: corDestaque,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w700),
                           ),
                           if (!med.visivelParaPersonal)
                             const Padding(
                               padding: EdgeInsets.only(top: 4),
                               child: Row(
                                 children: [
-                                  Icon(Icons.lock_outline, size: 13, color: GridColors.textSecondary),
+                                  Icon(Icons.lock_outline,
+                                      size: 13,
+                                      color: GridColors.textSecondary),
                                   SizedBox(width: 4),
                                   Text('Privado • oculto para o personal',
-                                      style: TextStyle(fontSize: 11, color: GridColors.textSecondary)),
+                                      style: TextStyle(
+                                          fontSize: 11,
+                                          color: GridColors.textSecondary)),
                                 ],
                               ),
                             ),
@@ -458,9 +523,12 @@ class _NutricaoProtocolosHubScreenState
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: med.ativo ? corDestaque.withValues(alpha: 0.1) : const Color(0xFFF1F5F9),
+                  color: med.ativo
+                      ? corDestaque.withValues(alpha: 0.1)
+                      : const Color(0xFFF1F5F9),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
@@ -479,24 +547,30 @@ class _NutricaoProtocolosHubScreenState
           const SizedBox(height: 10),
           Row(
             children: [
-              const Icon(Icons.calendar_today, size: 14, color: GridColors.textSecondary),
+              const Icon(Icons.calendar_today,
+                  size: 14, color: GridColors.textSecondary),
               const SizedBox(width: 6),
               Text(
                 'Período: ${med.dataInicio} ${med.dataFim != null ? 'até ${med.dataFim}' : '(Contínuo)'}',
-                style: const TextStyle(color: GridColors.textSecondary, fontSize: 12),
+                style: const TextStyle(
+                    color: GridColors.textSecondary, fontSize: 12),
               ),
               if (med.horario != null) ...[
                 const SizedBox(width: 12),
-                const Icon(Icons.access_time, size: 14, color: GridColors.textSecondary),
+                const Icon(Icons.access_time,
+                    size: 14, color: GridColors.textSecondary),
                 const SizedBox(width: 4),
-                Text(med.horario!, style: const TextStyle(color: GridColors.textSecondary, fontSize: 12)),
+                Text(med.horario!,
+                    style: const TextStyle(
+                        color: GridColors.textSecondary, fontSize: 12)),
               ],
               const Spacer(),
               TextButton.icon(
                 key: Key('editar_medicamento_${med.id}'),
                 onPressed: () => _abrirDialogMedicamento(med),
                 icon: const Icon(Icons.edit_outlined, size: 16),
-                label: Text(med.ativo ? 'Editar / finalizar' : 'Editar / reabrir'),
+                label:
+                    Text(med.ativo ? 'Editar / finalizar' : 'Editar / reabrir'),
               ),
             ],
           ),
@@ -504,7 +578,10 @@ class _NutricaoProtocolosHubScreenState
             const SizedBox(height: 8),
             Text(
               'Obs: ${med.observacoes}',
-              style: const TextStyle(color: Color(0xFF64748B), fontSize: 11, fontStyle: FontStyle.italic),
+              style: const TextStyle(
+                  color: Color(0xFF64748B),
+                  fontSize: 11,
+                  fontStyle: FontStyle.italic),
             ),
           ],
         ],
@@ -535,7 +612,8 @@ class _NutricaoProtocolosHubScreenState
                 ),
                 Text(
                   '${_suplementos.length} item(ns) em uso',
-                  style: const TextStyle(color: GridColors.textSecondary, fontSize: 12),
+                  style: const TextStyle(
+                      color: GridColors.textSecondary, fontSize: 12),
                 ),
               ],
             ),
@@ -543,7 +621,8 @@ class _NutricaoProtocolosHubScreenState
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF2563EB), // Blue
                 foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12)),
               ),
               icon: const Icon(Icons.add, size: 18),
               label: const Text('Novo Suplemento'),
@@ -552,9 +631,9 @@ class _NutricaoProtocolosHubScreenState
           ],
         ),
         const SizedBox(height: 16),
-
         if (_suplementos.isEmpty)
-          _buildEmptyCard('Nenhum suplemento cadastrado.', Icons.science_outlined)
+          _buildEmptyCard(
+              'Nenhum suplemento cadastrado.', Icons.science_outlined)
         else
           for (final sup in _suplementos) _buildCardSuplemento(sup),
       ],
@@ -578,7 +657,8 @@ class _NutricaoProtocolosHubScreenState
               color: const Color(0xFF2563EB).withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: const Icon(Icons.science, color: Color(0xFF2563EB), size: 22),
+            child:
+                const Icon(Icons.science, color: Color(0xFF2563EB), size: 22),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -587,21 +667,40 @@ class _NutricaoProtocolosHubScreenState
               children: [
                 Text(
                   sup.nome,
-                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: GridColors.textPrimary),
+                  style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                      color: GridColors.textPrimary),
                 ),
-                if(sup.marca.isNotEmpty)Text(sup.marca,style:const TextStyle(color:GridColors.textSecondary)),
-                if(sup.quantidadePote!=null)Text('Pote: '+sup.quantidadePote!.toString()+' '+sup.unidadePote,style:const TextStyle(color:GridColors.textSecondary)),
+                if (sup.marca.isNotEmpty)
+                  Text(sup.marca,
+                      style: const TextStyle(color: GridColors.textSecondary)),
+                if (sup.quantidadePote != null)
+                  Text(
+                      'Pote: ' +
+                          sup.quantidadePote!.toString() +
+                          ' ' +
+                          sup.unidadePote,
+                      style: const TextStyle(color: GridColors.textSecondary)),
                 const SizedBox(height: 2),
                 Text(
                   '${sup.dosagem} • Horário: ${sup.horario}',
-                  style: const TextStyle(color: Color(0xFF2563EB), fontWeight: FontWeight.w700, fontSize: 12),
+                  style: const TextStyle(
+                      color: Color(0xFF2563EB),
+                      fontWeight: FontWeight.w700,
+                      fontSize: 12),
                 ),
                 if (sup.observacoes != null)
-                  Text(sup.observacoes!, style: const TextStyle(color: GridColors.textSecondary, fontSize: 11)),
+                  Text(sup.observacoes!,
+                      style: const TextStyle(
+                          color: GridColors.textSecondary, fontSize: 11)),
               ],
             ),
           ),
-          IconButton(tooltip: 'Editar suplemento', onPressed:()=>_abrirDialogCriarSuplemento(sup),icon:const Icon(Icons.edit_outlined,color:GridColors.primary)),
+          IconButton(
+              tooltip: 'Editar suplemento',
+              onPressed: () => _abrirDialogCriarSuplemento(sup),
+              icon: const Icon(Icons.edit_outlined, color: GridColors.primary)),
         ],
       ),
     );
@@ -618,7 +717,10 @@ class _NutricaoProtocolosHubScreenState
         // Header
         const Text(
           'Timeline de Evolução 360°',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: GridColors.textPrimary),
+          style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+              color: GridColors.textPrimary),
         ),
         const Text(
           'Cruzamento temporal de Peso, % de Gordura, Dietas, Medicamentos e Suplementos',
@@ -634,7 +736,10 @@ class _NutricaoProtocolosHubScreenState
             borderRadius: BorderRadius.circular(20),
             border: Border.all(color: GridColors.inputBorder),
             boxShadow: const [
-              BoxShadow(color: GridColors.shadow, blurRadius: 12, offset: Offset(0, 4)),
+              BoxShadow(
+                  color: GridColors.shadow,
+                  blurRadius: 12,
+                  offset: Offset(0, 4)),
             ],
           ),
           child: Column(
@@ -665,8 +770,8 @@ class _NutricaoProtocolosHubScreenState
                       show: true,
                       drawVerticalLine: false,
                       horizontalInterval: 10,
-                      getDrawingHorizontalLine: (value) =>
-                          FlLine(color: const Color(0xFFF1F5F9), strokeWidth: 1),
+                      getDrawingHorizontalLine: (value) => FlLine(
+                          color: const Color(0xFFF1F5F9), strokeWidth: 1),
                     ),
                     titlesData: FlTitlesData(
                       leftTitles: AxisTitles(
@@ -675,21 +780,35 @@ class _NutricaoProtocolosHubScreenState
                           reservedSize: 34,
                           interval: 20,
                           getTitlesWidget: (val, _) => Text('${val.toInt()}',
-                              style: const TextStyle(color: GridColors.textSecondary, fontSize: 10)),
+                              style: const TextStyle(
+                                  color: GridColors.textSecondary,
+                                  fontSize: 10)),
                         ),
                       ),
-                      rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                      topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                      rightTitles: const AxisTitles(
+                          sideTitles: SideTitles(showTitles: false)),
+                      topTitles: const AxisTitles(
+                          sideTitles: SideTitles(showTitles: false)),
                       bottomTitles: AxisTitles(
                         sideTitles: SideTitles(
                           showTitles: true,
                           interval: 1,
                           getTitlesWidget: (val, _) {
                             final idx = val.toInt();
-                            if (idx == 0) return const Text('Mês -3', style: TextStyle(fontSize: 10));
-                            if (idx == 1) return const Text('Mês -2', style: TextStyle(fontSize: 10));
-                            if (idx == 2) return const Text('Mês -1', style: TextStyle(fontSize: 10));
-                            if (idx == 3) return const Text('Atual', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold));
+                            if (idx == 0)
+                              return const Text('Mês -3',
+                                  style: TextStyle(fontSize: 10));
+                            if (idx == 1)
+                              return const Text('Mês -2',
+                                  style: TextStyle(fontSize: 10));
+                            if (idx == 2)
+                              return const Text('Mês -1',
+                                  style: TextStyle(fontSize: 10));
+                            if (idx == 3)
+                              return const Text('Atual',
+                                  style: TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.bold));
                             return const Text('');
                           },
                         ),
@@ -739,7 +858,10 @@ class _NutricaoProtocolosHubScreenState
         // Lista Cronológica de Eventos e Protocolos
         const Text(
           'Marcos & Linha do Tempo',
-          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: GridColors.textPrimary),
+          style: TextStyle(
+              fontWeight: FontWeight.w800,
+              fontSize: 15,
+              color: GridColors.textPrimary),
         ),
         const SizedBox(height: 12),
 
@@ -751,9 +873,16 @@ class _NutricaoProtocolosHubScreenState
   Widget _buildLegendaDot(String label, Color color) {
     return Row(
       children: [
-        Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+        Container(
+            width: 10,
+            height: 10,
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
         const SizedBox(width: 4),
-        Text(label, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: GridColors.textSecondary)),
+        Text(label,
+            style: const TextStyle(
+                fontSize: 11,
+                fontWeight: FontWeight.w700,
+                color: GridColors.textSecondary)),
       ],
     );
   }
@@ -790,14 +919,17 @@ class _NutricaoProtocolosHubScreenState
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(ev.titulo,
-                        style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13)),
+                        style: const TextStyle(
+                            fontWeight: FontWeight.w800, fontSize: 13)),
                     Text(dataFormatada,
-                        style: const TextStyle(color: GridColors.textSecondary, fontSize: 11)),
+                        style: const TextStyle(
+                            color: GridColors.textSecondary, fontSize: 11)),
                   ],
                 ),
                 const SizedBox(height: 2),
                 Text(ev.descricao,
-                    style: const TextStyle(color: GridColors.textSecondary, fontSize: 12)),
+                    style: const TextStyle(
+                        color: GridColors.textSecondary, fontSize: 12)),
               ],
             ),
           ),
@@ -854,8 +986,9 @@ class _NutricaoProtocolosHubScreenState
   // ─────────────────────────────────────────────────────────────────────────────
 
   Future<void> _abrirDialogCriarDieta([DietaProtocoloModel? dieta]) async {
-    final salvo=await showDialog<bool>(context:context,builder:(_)=>DietaEditor(dieta:dieta));
-    if(salvo==true && mounted) {
+    final salvo = await showDialog<bool>(
+        context: context, builder: (_) => DietaEditor(dieta: dieta));
+    if (salvo == true && mounted) {
       await _carregarDados();
     }
   }
@@ -868,8 +1001,11 @@ class _NutricaoProtocolosHubScreenState
     if (!mounted) return;
     final nomeCtrl = TextEditingController(text: med?.nomeComposto ?? '');
     final quantidadeCtrl = TextEditingController(
-        text: med?.doseQuantidade != null ? _formatarQuantidade(med!.doseQuantidade!) : '');
-    final freqCtrl = TextEditingController(text: med?.frequencia ?? '1x por semana');
+        text: med?.doseQuantidade != null
+            ? _formatarQuantidade(med!.doseQuantidade!)
+            : '');
+    final freqCtrl =
+        TextEditingController(text: med?.frequencia ?? '1x por semana');
     String categoria = med?.categoria ?? 'ergogenico_ciclo';
     bool privado = med?.privado ?? false;
     String? unidade = med?.doseUnidade ?? (med == null ? unidades.first : null);
@@ -883,8 +1019,12 @@ class _NutricaoProtocolosHubScreenState
         return StatefulBuilder(
           builder: (context, setDialogState) {
             return AlertDialog(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-              title: Text(med == null ? 'Cadastrar Medicamento / Ciclo' : 'Editar Medicamento / Ciclo',
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20)),
+              title: Text(
+                  med == null
+                      ? 'Cadastrar Medicamento / Ciclo'
+                      : 'Editar Medicamento / Ciclo',
                   style: const TextStyle(fontWeight: FontWeight.w800)),
               content: SingleChildScrollView(
                 child: Column(
@@ -902,12 +1042,20 @@ class _NutricaoProtocolosHubScreenState
                       value: categoria,
                       decoration: const InputDecoration(labelText: 'Categoria'),
                       items: const [
-                        DropdownMenuItem(value: 'ergogenico_ciclo', child: Text('Hormônio / Ciclo')),
-                        DropdownMenuItem(value: 'tpc_protetor', child: Text('Protetor / TPC')),
-                        DropdownMenuItem(value: 'manipulado_farmacia', child: Text('Manipulado / Farmácia')),
-                        DropdownMenuItem(value: 'geral', child: Text('Geral / Contínuo')),
+                        DropdownMenuItem(
+                            value: 'ergogenico_ciclo',
+                            child: Text('Hormônio / Ciclo')),
+                        DropdownMenuItem(
+                            value: 'tpc_protetor',
+                            child: Text('Protetor / TPC')),
+                        DropdownMenuItem(
+                            value: 'manipulado_farmacia',
+                            child: Text('Manipulado / Farmácia')),
+                        DropdownMenuItem(
+                            value: 'geral', child: Text('Geral / Contínuo')),
                       ],
-                      onChanged: (val) => setDialogState(() => categoria = val ?? 'ergogenico_ciclo'),
+                      onChanged: (val) => setDialogState(
+                          () => categoria = val ?? 'ergogenico_ciclo'),
                     ),
                     const SizedBox(height: 10),
                     Row(
@@ -915,8 +1063,10 @@ class _NutricaoProtocolosHubScreenState
                         Expanded(
                           child: TextField(
                             controller: quantidadeCtrl,
-                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                            decoration: const InputDecoration(labelText: 'Quantidade por uso (ex: 2)'),
+                            keyboardType: const TextInputType.numberWithOptions(
+                                decimal: true),
+                            decoration: const InputDecoration(
+                                labelText: 'Quantidade por uso (ex: 2)'),
                           ),
                         ),
                         const SizedBox(width: 12),
@@ -926,12 +1076,14 @@ class _NutricaoProtocolosHubScreenState
                             key: const Key('dropdown_unidade_medicamento'),
                             initialValue: unidade,
                             isExpanded: true,
-                            decoration: const InputDecoration(labelText: 'Unidade'),
+                            decoration:
+                                const InputDecoration(labelText: 'Unidade'),
                             items: [
                               for (final u in opcoesUnidade)
                                 DropdownMenuItem(value: u, child: Text(u)),
                             ],
-                            onChanged: (val) => setDialogState(() => unidade = val),
+                            onChanged: (val) =>
+                                setDialogState(() => unidade = val),
                           ),
                         ),
                       ],
@@ -939,7 +1091,8 @@ class _NutricaoProtocolosHubScreenState
                     const SizedBox(height: 10),
                     TextField(
                       controller: freqCtrl,
-                      decoration: const InputDecoration(labelText: 'Frequência (ex: 1x semana, DSDN)'),
+                      decoration: const InputDecoration(
+                          labelText: 'Frequência (ex: 1x semana, DSDN)'),
                     ),
                     ListTile(
                       key: const Key('data_inicio_medicamento'),
@@ -948,8 +1101,10 @@ class _NutricaoProtocolosHubScreenState
                       title: const Text('Data de início'),
                       subtitle: Text(_formatarDataBr(dataInicio)),
                       onTap: () async {
-                        final escolhida = await _escolherData(context, dataInicio);
-                        if (escolhida != null) setDialogState(() => dataInicio = escolhida);
+                        final escolhida =
+                            await _escolherData(context, dataInicio);
+                        if (escolhida != null)
+                          setDialogState(() => dataInicio = escolhida);
                       },
                     ),
                     if (dataFim != null)
@@ -960,8 +1115,10 @@ class _NutricaoProtocolosHubScreenState
                         title: const Text('Data de fim'),
                         subtitle: Text(_formatarDataBr(dataFim!)),
                         onTap: () async {
-                          final escolhida = await _escolherData(context, dataFim!);
-                          if (escolhida != null) setDialogState(() => dataFim = escolhida);
+                          final escolhida =
+                              await _escolherData(context, dataFim!);
+                          if (escolhida != null)
+                            setDialogState(() => dataFim = escolhida);
                         },
                         trailing: IconButton(
                           tooltip: 'Reabrir uso (remove a data de fim)',
@@ -969,7 +1126,8 @@ class _NutricaoProtocolosHubScreenState
                           onPressed: () => setDialogState(() => dataFim = null),
                         ),
                       ),
-                    if (MedicamentoProtocoloModel.permitePrivado(categoria)) ...[
+                    if (MedicamentoProtocoloModel.permitePrivado(
+                        categoria)) ...[
                       const SizedBox(height: 6),
                       SwitchListTile(
                         key: const Key('switch_ciclo_privado'),
@@ -978,14 +1136,17 @@ class _NutricaoProtocolosHubScreenState
                         onChanged: (val) => setDialogState(() => privado = val),
                         secondary: const Icon(Icons.lock_outline),
                         title: const Text('Privado'),
-                        subtitle: const Text('Não compartilhar este ciclo com o personal'),
+                        subtitle: const Text(
+                            'Não compartilhar este ciclo com o personal'),
                       ),
                     ],
                   ],
                 ),
               ),
               actions: [
-                TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
+                TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: const Text('Cancelar')),
                 if (med != null && dataFim == null)
                   OutlinedButton(
                     key: const Key('finalizar_uso_medicamento'),
@@ -993,10 +1154,13 @@ class _NutricaoProtocolosHubScreenState
                     child: const Text('Finalizar uso'),
                   ),
                 ElevatedButton(
-                  style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFEF4444), foregroundColor: Colors.white),
+                  style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFFEF4444),
+                      foregroundColor: Colors.white),
                   onPressed: () async {
                     final nome = nomeCtrl.text.trim();
-                    final quantidade = double.tryParse(quantidadeCtrl.text.trim().replaceAll(',', '.'));
+                    final quantidade = double.tryParse(
+                        quantidadeCtrl.text.trim().replaceAll(',', '.'));
                     String? erro;
                     if (nome.isEmpty) {
                       erro = 'Informe o nome do medicamento.';
@@ -1004,16 +1168,21 @@ class _NutricaoProtocolosHubScreenState
                       erro = 'Informe a quantidade por uso.';
                     } else if (unidade == null) {
                       erro = 'Escolha a unidade de medida.';
-                    } else if (dataFim != null && dataFim!.compareTo(dataInicio) < 0) {
+                    } else if (dataFim != null &&
+                        dataFim!.compareTo(dataInicio) < 0) {
                       erro = 'A data de fim não pode ser anterior ao início.';
                     }
                     if (erro != null) {
-                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(erro)));
+                      ScaffoldMessenger.of(context)
+                          .showSnackBar(SnackBar(content: Text(erro)));
                       return;
                     }
                     final salvo = MedicamentoProtocoloModel(
-                      id: med?.id ?? 'med_${DateTime.now().millisecondsSinceEpoch}',
-                      alunoId: med?.alunoId ?? 'aluno_1',
+                      id: med?.id ??
+                          'med_${DateTime.now().millisecondsSinceEpoch}',
+                      alunoId: med?.alunoId ??
+                          AuthUtility.userInfo.login?.id?.toString() ??
+                          '',
                       nomeComposto: nome,
                       dosagem: '${_formatarQuantidade(quantidade!)} $unidade',
                       doseQuantidade: quantidade,
@@ -1026,7 +1195,8 @@ class _NutricaoProtocolosHubScreenState
                       ativo: dataFim == null,
                       horario: med?.horario,
                       observacoes: med?.observacoes,
-                      privado: privado && MedicamentoProtocoloModel.permitePrivado(categoria),
+                      privado: privado &&
+                          MedicamentoProtocoloModel.permitePrivado(categoria),
                     );
                     await _repository.salvarMedicamento(salvo);
                     if (!context.mounted) return;
@@ -1068,9 +1238,12 @@ class _NutricaoProtocolosHubScreenState
     return escolhida?.toIso8601String().substring(0, 10);
   }
 
-  Future<void> _abrirDialogCriarSuplemento([SuplementoProtocoloModel? suplemento]) async {
-    final salvo=await showDialog<bool>(context:context,builder:(_)=>SuplementoEditor(suplemento:suplemento));
-    if(salvo==true && mounted) {
+  Future<void> _abrirDialogCriarSuplemento(
+      [SuplementoProtocoloModel? suplemento]) async {
+    final salvo = await showDialog<bool>(
+        context: context,
+        builder: (_) => SuplementoEditor(suplemento: suplemento));
+    if (salvo == true && mounted) {
       await _carregarDados();
     }
   }

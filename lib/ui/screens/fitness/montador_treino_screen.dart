@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:task_manager_flutter/data/models/fitness/exercicio_model.dart';
 import 'package:task_manager_flutter/data/services/personal_gestao_offline_repository.dart';
 import 'package:task_manager_flutter/data/models/auth_utility.dart';
 import 'package:task_manager_flutter/data/constants/custom_colors.dart';
@@ -12,12 +13,16 @@ class MontadorTreinoScreen extends StatefulWidget {
   final PlanoTreinoModel? planoParaEditar;
   final String? alunoId;
   final String? alunoNome;
+  final List<ExercicioModel> novosExercicios;
+  final String? contaDoRascunho;
 
   const MontadorTreinoScreen({
     super.key,
     this.planoParaEditar,
     this.alunoId,
     this.alunoNome,
+    this.novosExercicios = const [],
+    this.contaDoRascunho,
   });
 
   @override
@@ -105,7 +110,8 @@ class _MontadorTreinoScreenState extends State<MontadorTreinoScreen>
     return Scaffold(
       backgroundColor: GridColors.background,
       appBar: AppBar(
-        title: const Text('Prescrever Treino', style: TextStyle(fontWeight: FontWeight.w700)),
+        title: const Text('Prescrever Treino',
+            style: TextStyle(fontWeight: FontWeight.w700)),
         actions: [
           IconButton(
             tooltip: 'Salvar Ficha',
@@ -127,10 +133,13 @@ class _MontadorTreinoScreenState extends State<MontadorTreinoScreen>
                     indicatorWeight: 3,
                     labelColor: GridColors.primary,
                     unselectedLabelColor: GridColors.textSecondary,
-                    labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                    labelStyle: const TextStyle(
+                        fontWeight: FontWeight.w700, fontSize: 14),
                     tabs: [
                       for (final div in _divisoes)
-                        Tab(text: 'Treino ${div.letra} (${div.exercicios.length})'),
+                        Tab(
+                            text:
+                                'Treino ${div.letra} (${div.exercicios.length})'),
                     ],
                   ),
                 ),
@@ -142,7 +151,8 @@ class _MontadorTreinoScreenState extends State<MontadorTreinoScreen>
                 if (_divisoes.length > 1)
                   IconButton(
                     tooltip: 'Remover divisão selecionada',
-                    icon: const Icon(Icons.remove_circle_outline, color: GridColors.error),
+                    icon: const Icon(Icons.remove_circle_outline,
+                        color: GridColors.error),
                     onPressed: _removerDivisaoAtual,
                   ),
               ],
@@ -152,7 +162,8 @@ class _MontadorTreinoScreenState extends State<MontadorTreinoScreen>
       ),
       body: Center(
         child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: isDesktopOrWeb ? 1100 : double.infinity),
+          constraints:
+              BoxConstraints(maxWidth: isDesktopOrWeb ? 1100 : double.infinity),
           child: Column(
             children: [
               // 1. Cabeçalho da Ficha (Título e Aluno)
@@ -168,11 +179,13 @@ class _MontadorTreinoScreenState extends State<MontadorTreinoScreen>
                   children: [
                     TextField(
                       controller: _tituloController,
-                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+                      style: const TextStyle(
+                          fontWeight: FontWeight.w700, fontSize: 16),
                       decoration: const InputDecoration(
                         labelText: 'Título da Ficha de Treino',
                         hintText: 'Ex: Hipertrofia ABC - Mês 1',
-                        prefixIcon: Icon(Icons.fitness_center, color: GridColors.primary),
+                        prefixIcon: Icon(Icons.fitness_center,
+                            color: GridColors.primary),
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -194,10 +207,13 @@ class _MontadorTreinoScreenState extends State<MontadorTreinoScreen>
                               value: _salvandoComoTemplate,
                               activeColor: GridColors.primary,
                               onChanged: (val) {
-                                setState(() => _salvandoComoTemplate = val ?? false);
+                                setState(
+                                    () => _salvandoComoTemplate = val ?? false);
                               },
                             ),
-                            const Text('Salvar Template', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                            const Text('Salvar Template',
+                                style: TextStyle(
+                                    fontSize: 13, fontWeight: FontWeight.w600)),
                           ],
                         ),
                       ],
@@ -255,8 +271,10 @@ class _MontadorTreinoScreenState extends State<MontadorTreinoScreen>
         if (divisao.exercicios.length > 1)
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            child: Text('Arraste pelo ícone ⋮⋮ para ordenar. Salve a ficha para manter a ordem.',
-              style: TextStyle(fontSize: 12, color: GridColors.textSecondary)),
+            child: Text(
+                'Arraste pelo ícone ⋮⋮ para ordenar. Salve a ficha para manter a ordem.',
+                style:
+                    TextStyle(fontSize: 12, color: GridColors.textSecondary)),
           ),
         // Lista de Exercícios da Divisão
         Expanded(
@@ -267,17 +285,20 @@ class _MontadorTreinoScreenState extends State<MontadorTreinoScreen>
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.directions_run_outlined, size: 48, color: GridColors.textMuted),
+                        const Icon(Icons.directions_run_outlined,
+                            size: 48, color: GridColors.textMuted),
                         const SizedBox(height: 12),
                         Text(
                           'Nenhum exercício no Treino ${divisao.letra}',
-                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+                          style: const TextStyle(
+                              fontWeight: FontWeight.w700, fontSize: 16),
                         ),
                         const SizedBox(height: 6),
                         const Text(
                           'Toque em "Adicionar Exercício" acima para escolher da biblioteca.',
                           textAlign: TextAlign.center,
-                          style: TextStyle(color: GridColors.textSecondary, fontSize: 13),
+                          style: TextStyle(
+                              color: GridColors.textSecondary, fontSize: 13),
                         ),
                       ],
                     ),
@@ -290,7 +311,8 @@ class _MontadorTreinoScreenState extends State<MontadorTreinoScreen>
                   onReorderItem: (oldIndex, newIndex) {
                     setState(() {
                       final atual = _divisoes[divisaoIndex];
-                      final itens = List<ItemTreinoModel>.from(atual.exercicios);
+                      final itens =
+                          List<ItemTreinoModel>.from(atual.exercicios);
                       itens.insert(newIndex, itens.removeAt(oldIndex));
                       _divisoes[divisaoIndex] = DivisaoTreinoModel(
                         id: atual.id,
@@ -305,7 +327,8 @@ class _MontadorTreinoScreenState extends State<MontadorTreinoScreen>
                     return Padding(
                       key: ValueKey(item.id),
                       padding: EdgeInsets.only(
-                        bottom: exIndex < divisao.exercicios.length - 1 ? 12 : 0,
+                        bottom:
+                            exIndex < divisao.exercicios.length - 1 ? 12 : 0,
                       ),
                       child: _buildCardItemTreino(item, divisaoIndex, exIndex),
                     );
@@ -337,12 +360,18 @@ class _MontadorTreinoScreenState extends State<MontadorTreinoScreen>
                   child: Tooltip(
                     message: 'Arraste para alterar a ordem',
                     child: SizedBox(
-                      width: 56, height: 48,
-                      child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                        const Icon(Icons.drag_indicator, color: GridColors.primary, size: 22),
-                        Text('${exIndex + 1}', style: const TextStyle(
-                          color: GridColors.primaryDark, fontWeight: FontWeight.w800)),
-                      ]),
+                      width: 56,
+                      height: 48,
+                      child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(Icons.drag_indicator,
+                                color: GridColors.primary, size: 22),
+                            Text('${exIndex + 1}',
+                                style: const TextStyle(
+                                    color: GridColors.primaryDark,
+                                    fontWeight: FontWeight.w800)),
+                          ]),
                     ),
                   ),
                 ),
@@ -353,21 +382,25 @@ class _MontadorTreinoScreenState extends State<MontadorTreinoScreen>
                     children: [
                       Text(
                         item.exercicioNome,
-                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
+                        style: const TextStyle(
+                            fontWeight: FontWeight.w700, fontSize: 15),
                       ),
                       Text(
                         item.grupoMuscular,
-                        style: const TextStyle(color: GridColors.textSecondary, fontSize: 12),
+                        style: const TextStyle(
+                            color: GridColors.textSecondary, fontSize: 12),
                       ),
                     ],
                   ),
                 ),
                 IconButton(
                   tooltip: 'Remover',
-                  icon: const Icon(Icons.delete_outline, color: GridColors.error, size: 20),
+                  icon: const Icon(Icons.delete_outline,
+                      color: GridColors.error, size: 20),
                   onPressed: () {
                     setState(() {
-                      final novaLista = List<ItemTreinoModel>.from(_divisoes[divIndex].exercicios)
+                      final novaLista = List<ItemTreinoModel>.from(
+                          _divisoes[divIndex].exercicios)
                         ..removeAt(exIndex);
                       _divisoes[divIndex] = DivisaoTreinoModel(
                         id: _divisoes[divIndex].id,
@@ -383,20 +416,29 @@ class _MontadorTreinoScreenState extends State<MontadorTreinoScreen>
             const Divider(height: 20, color: GridColors.divider),
             TextFormField(
               initialValue: item.observacoes,
-              decoration: const InputDecoration(labelText: 'Observação para o aluno'),
-              maxLines: 3, minLines: 1,
-              onChanged: (valor) => _atualizarItem(divIndex, exIndex,
-                _divisoes[divIndex].exercicios[exIndex].copyWith(observacoes: valor)),
+              decoration:
+                  const InputDecoration(labelText: 'Observação para o aluno'),
+              maxLines: 3,
+              minLines: 1,
+              onChanged: (valor) => _atualizarItem(
+                  divIndex,
+                  exIndex,
+                  _divisoes[divIndex]
+                      .exercicios[exIndex]
+                      .copyWith(observacoes: valor)),
             ),
             if (item.exerciciosAlternativos.isNotEmpty)
               Text('Alternativas: ${item.exerciciosAlternativos.join(' ou ')}'),
             if (item.exercicioBiset != null)
-              Padding(padding: const EdgeInsets.only(top: 8),
-                child: Text('Biset com ${item.exercicioBiset!.exercicioNome}\n'
-                  '${item.exercicioBiset!.repeticoes} reps • '
-                  '${item.exercicioBiset!.cargaSugeridaKg} kg',
-                  style: const TextStyle(color: GridColors.primaryDark,
-                    fontWeight: FontWeight.w600))),
+              Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text(
+                      'Biset com ${item.exercicioBiset!.exercicioNome}\n'
+                      '${item.exercicioBiset!.repeticoes} reps • '
+                      '${item.exercicioBiset!.cargaSugeridaKg} kg',
+                      style: const TextStyle(
+                          color: GridColors.primaryDark,
+                          fontWeight: FontWeight.w600))),
             const SizedBox(height: 10),
 
             // Controles rápidos: Séries, Repetições, Carga, Descanso
@@ -420,7 +462,8 @@ class _MontadorTreinoScreenState extends State<MontadorTreinoScreen>
                   label: 'Reps',
                   valorInicial: item.repeticoes,
                   onChanged: (val) {
-                    _atualizarItem(divIndex, exIndex, item.copyWith(repeticoes: val));
+                    _atualizarItem(
+                        divIndex, exIndex, item.copyWith(repeticoes: val));
                   },
                 ),
                 _buildCampoTextoCurto(
@@ -428,7 +471,8 @@ class _MontadorTreinoScreenState extends State<MontadorTreinoScreen>
                   valorInicial: '${item.cargaSugeridaKg.toInt()}',
                   onChanged: (val) {
                     final d = double.tryParse(val) ?? item.cargaSugeridaKg;
-                    _atualizarItem(divIndex, exIndex, item.copyWith(cargaSugeridaKg: d));
+                    _atualizarItem(
+                        divIndex, exIndex, item.copyWith(cargaSugeridaKg: d));
                   },
                 ),
               ],
@@ -454,17 +498,23 @@ class _MontadorTreinoScreenState extends State<MontadorTreinoScreen>
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text('$label: ', style: const TextStyle(fontSize: 12, color: GridColors.textSecondary)),
-          Text(valor, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+          Text('$label: ',
+              style: const TextStyle(
+                  fontSize: 12, color: GridColors.textSecondary)),
+          Text(valor,
+              style:
+                  const TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
           const SizedBox(width: 6),
           InkWell(
             onTap: onDecrement,
-            child: const Icon(Icons.remove_circle, size: 18, color: GridColors.textSecondary),
+            child: const Icon(Icons.remove_circle,
+                size: 18, color: GridColors.textSecondary),
           ),
           const SizedBox(width: 4),
           InkWell(
             onTap: onIncrement,
-            child: const Icon(Icons.add_circle, size: 18, color: GridColors.primary),
+            child: const Icon(Icons.add_circle,
+                size: 18, color: GridColors.primary),
           ),
         ],
       ),
@@ -485,7 +535,8 @@ class _MontadorTreinoScreenState extends State<MontadorTreinoScreen>
         decoration: InputDecoration(
           labelText: label,
           isDense: true,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         ),
       ),
     );
@@ -505,7 +556,8 @@ class _MontadorTreinoScreenState extends State<MontadorTreinoScreen>
 
   void _atualizarItem(int divIndex, int exIndex, ItemTreinoModel novoItem) {
     setState(() {
-      final novaLista = List<ItemTreinoModel>.from(_divisoes[divIndex].exercicios);
+      final novaLista =
+          List<ItemTreinoModel>.from(_divisoes[divIndex].exercicios);
       novaLista[exIndex] = novoItem;
       _divisoes[divIndex] = DivisaoTreinoModel(
         id: _divisoes[divIndex].id,
@@ -520,43 +572,62 @@ class _MontadorTreinoScreenState extends State<MontadorTreinoScreen>
     await Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => BibliotecaExerciciosScreen(modoSelecao: true,
-          tituloFicha: _tituloController.text.trim(),
-          divisaoDestino: 'Treino ${_divisoes[divIndex].letra}',
-          exerciciosNaDivisao: _divisoes[divIndex].exercicios.map((e) => e.exercicioId).toSet(),
-          exerciciosNaFicha: {
-            for (final id in _divisoes.expand((d) => d.exercicios).map((e) => e.exercicioId).toSet())
-              id: [for (final d in _divisoes)
-                if (d.exercicios.any((e) => e.exercicioId == id)) 'Treino ${d.letra}'],
-          },
-          onRemover: (exercicioId) {
-            if (!mounted) return;
-            setState(() {
-              final divisao = _divisoes[divIndex];
-              _divisoes[divIndex] = DivisaoTreinoModel(
-                id: divisao.id, letra: divisao.letra, nome: divisao.nome,
-                exercicios: divisao.exercicios
-                    .where((e) => e.exercicioId != exercicioId).toList(),
-              );
-            });
-          },
-          onPrescrever: (item) {
-            if (!mounted) return;
-            setState(() {
-              final divisao = _divisoes[divIndex];
-              _divisoes[divIndex] = DivisaoTreinoModel(
-                id: divisao.id, letra: divisao.letra, nome: divisao.nome,
-                exercicios: [...divisao.exercicios, item],
-              );
-            });
-          }),
+        builder: (_) => BibliotecaExerciciosScreen(
+            modoSelecao: true,
+            tituloFicha: _tituloController.text.trim(),
+            divisaoDestino: 'Treino ${_divisoes[divIndex].letra}',
+            exerciciosNaDivisao: _divisoes[divIndex]
+                .exercicios
+                .map((e) => e.exercicioId)
+                .toSet(),
+            exerciciosNaFicha: {
+              for (final id in _divisoes
+                  .expand((d) => d.exercicios)
+                  .map((e) => e.exercicioId)
+                  .toSet())
+                id: [
+                  for (final d in _divisoes)
+                    if (d.exercicios.any((e) => e.exercicioId == id))
+                      'Treino ${d.letra}'
+                ],
+            },
+            onRemover: (exercicioId) {
+              if (!mounted) return;
+              setState(() {
+                final divisao = _divisoes[divIndex];
+                _divisoes[divIndex] = DivisaoTreinoModel(
+                  id: divisao.id,
+                  letra: divisao.letra,
+                  nome: divisao.nome,
+                  exercicios: divisao.exercicios
+                      .where((e) => e.exercicioId != exercicioId)
+                      .toList(),
+                );
+              });
+            },
+            onPrescrever: (item) {
+              if (!mounted) return;
+              setState(() {
+                final divisao = _divisoes[divIndex];
+                _divisoes[divIndex] = DivisaoTreinoModel(
+                  id: divisao.id,
+                  letra: divisao.letra,
+                  nome: divisao.nome,
+                  exercicios: [...divisao.exercicios, item],
+                );
+              });
+            }),
       ),
     );
-
-
   }
 
   Future<void> _salvarPlano() async {
+    final contaAtual = AuthUtility.userInfo.login?.id?.toString();
+    if (contaAtual == null || contaAtual.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('Entre na sua conta para salvar a ficha.')));
+      return;
+    }
     if (_tituloController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Por favor, informe o título da ficha.')),
@@ -565,11 +636,13 @@ class _MontadorTreinoScreenState extends State<MontadorTreinoScreen>
     }
 
     final plano = PlanoTreinoModel(
-      id: widget.planoParaEditar?.id ?? 'plano_${DateTime.now().millisecondsSinceEpoch}',
-      alunoId: widget.alunoId ?? widget.planoParaEditar?.alunoId ??
-          AuthUtility.userInfo.login?.id?.toString() ?? 'aluno_demo',
-      alunoNome: widget.alunoNome ?? widget.planoParaEditar?.alunoNome ??
-          AuthUtility.userInfo.login?.nome ?? 'Aluno Demonstração',
+      id: widget.planoParaEditar?.id ??
+          'plano_${DateTime.now().millisecondsSinceEpoch}',
+      alunoId: widget.alunoId ?? widget.planoParaEditar?.alunoId ?? contaAtual,
+      alunoNome: widget.alunoNome ??
+          widget.planoParaEditar?.alunoNome ??
+          AuthUtility.userInfo.login?.nome ??
+          '',
       personalId: widget.planoParaEditar?.personalId ?? '',
       titulo: _tituloController.text.trim(),
       objetivo: _objetivoController.text.trim(),
@@ -579,17 +652,38 @@ class _MontadorTreinoScreenState extends State<MontadorTreinoScreen>
       ativo: true,
     );
 
-    await _repository.salvarPlanoTreino(plano);
+    if (widget.contaDoRascunho != null &&
+        widget.contaDoRascunho != contaAtual) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('Sua conta mudou. Abra a ficha novamente.')));
+      }
+      return;
+    }
+    final usados =
+        _divisoes.expand((d) => d.exercicios).map((e) => e.exercicioId).toSet();
+    for (final ex
+        in widget.novosExercicios.where((e) => usados.contains(e.id))) {
+      if (AuthUtility.userInfo.login?.id?.toString() != contaAtual) return;
+      await _repository.addExercicio(ex);
+    }
+    if (AuthUtility.userInfo.login?.id?.toString() != contaAtual) return;
     bool publicado = true;
     if (widget.alunoId != null) {
-      publicado = await PersonalGestaoOfflineRepository().publicarTreino(widget.alunoId!,plano);
+      final gestao = PersonalGestaoOfflineRepository();
+      await gestao.salvarRascunhoTreinoAluno(widget.alunoId!, plano);
+      publicado = await gestao.publicarTreino(widget.alunoId!, plano);
+    } else {
+      await _repository.salvarPlanoTreino(plano);
     }
 
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           backgroundColor: GridColors.success,
-          content: Text(publicado ? 'Ficha de treino salva com sucesso!' : 'Ficha salva no dispositivo. Publicação pendente de sincronização.'),
+          content: Text(publicado
+              ? 'Ficha de treino salva com sucesso!'
+              : 'Ficha salva no dispositivo. Publicação pendente de sincronização.'),
         ),
       );
       Navigator.pop(context, plano);
@@ -619,11 +713,13 @@ extension on ItemTreinoModel {
       tecnica: tecnica ?? this.tecnica,
       observacoes: observacoes ?? this.observacoes,
       exerciciosAlternativos: exerciciosAlternativos,
-      exercicioBiset: exercicioBiset == null ? null : ItemTreinoModel.fromMap({
-        ...exercicioBiset!.toMap(),
-        'series': series ?? this.series,
-        'descansoSegundos': descansoSegundos ?? this.descansoSegundos,
-      }),
+      exercicioBiset: exercicioBiset == null
+          ? null
+          : ItemTreinoModel.fromMap({
+              ...exercicioBiset!.toMap(),
+              'series': series ?? this.series,
+              'descansoSegundos': descansoSegundos ?? this.descansoSegundos,
+            }),
     );
   }
 }

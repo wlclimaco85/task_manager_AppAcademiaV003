@@ -1,3 +1,6 @@
+import 'package:task_manager_flutter/ui/widgets/agenda_avaliacoes_lista.dart';
+import 'package:task_manager_flutter/ui/widgets/acoes_preparar_treino.dart';
+import 'package:task_manager_flutter/ui/screens/fitness/area_aluno_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:task_manager_flutter/ui/widgets/personal_aluno_sheet.dart';
 import 'package:task_manager_flutter/data/models/fitness/plano_treino_model.dart';
@@ -105,6 +108,13 @@ class _PersonalWorkspaceScreenState extends State<PersonalWorkspaceScreen>
         ),
         actions: [
           IconButton(
+              tooltip: 'Agenda de avaliações físicas',
+              icon: const Icon(Icons.event_available),
+              onPressed: () => Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                      builder: (_) => const AgendaAvaliacoesScreen()))),
+          IconButton(
             icon: const Icon(Icons.refresh, color: GridColors.textSecondary),
             onPressed: _carregarDados,
             tooltip: 'Atualizar Dados',
@@ -119,14 +129,16 @@ class _PersonalWorkspaceScreenState extends State<PersonalWorkspaceScreen>
             Tab(icon: Icon(Icons.people_alt_outlined), text: 'Alunos'),
             Tab(icon: Icon(Icons.calendar_month_outlined), text: 'Agenda'),
             Tab(icon: Icon(Icons.attach_money_outlined), text: 'Financeiro'),
-            Tab(icon: Icon(Icons.notifications_active_outlined), text: 'Alertas'),
+            Tab(
+                icon: Icon(Icons.notifications_active_outlined),
+                text: 'Alertas'),
           ],
         ),
       ),
       body: _loading
           ? const Center(
-              child: CircularProgressIndicator(
-                  color: CustomColors.primaryGreen),
+              child:
+                  CircularProgressIndicator(color: CustomColors.primaryGreen),
             )
           : TabBarView(
               controller: _tabController,
@@ -231,7 +243,9 @@ class _PersonalWorkspaceScreenState extends State<PersonalWorkspaceScreen>
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      [aluno.objetivo, aluno.nivel].where((v)=>v.isNotEmpty).join(' • '),
+                      [aluno.objetivo, aluno.nivel]
+                          .where((v) => v.isNotEmpty)
+                          .join(' • '),
                       style: const TextStyle(
                         color: GridColors.textSecondary,
                         fontSize: 13,
@@ -241,35 +255,75 @@ class _PersonalWorkspaceScreenState extends State<PersonalWorkspaceScreen>
                 ),
               ),
               PopupMenuButton<String>(
-                icon: const Icon(Icons.more_vert, color: GridColors.textSecondary),
+                icon: const Icon(Icons.more_vert,
+                    color: GridColors.textSecondary),
                 color: GridColors.card,
                 onSelected: (val) {
-                  if (val == 'historico_treinos') {
+                  if (val == 'clonar_treino' || val == 'importar_treino') {
+                    prepararTreinoParaDestino(context,
+                        alunoId: aluno.id,
+                        alunoNome: aluno.nome,
+                        importar: val == 'importar_treino');
+                  } else if (val == 'historico_treinos') {
                     _modalHistoricoTreinosAluno(context, aluno);
                   } else if (val == 'alterar_validade') {
                     _modalDefinirValidadeTreino(context, aluno);
                   } else if (val == 'montar_treino') {
                     _montarTreino(aluno);
                   } else if (val == 'editar_aluno') {
-                    _modalNovoAluno(context, aluno:aluno);
+                    _modalNovoAluno(context, aluno: aluno);
+                  } else if (val == 'agendar_avaliacao') {
+                    agendarAvaliacaoAluno(context, aluno);
+                  } else if (val.startsWith('area_')) {
+                    Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => AreaAlunoScreen(
+                                aluno: aluno, tipo: val.substring(5))));
                   } else if (val == 'avaliacao') {
                     Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                          builder: (_) => const AvaliacaoFisicaProScreen()),
-                    );
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => AreaAlunoScreen(
+                                aluno: aluno, tipo: 'avaliacoes')));
                   }
                 },
                 itemBuilder: (ctx) => [
-                  const PopupMenuItem(value:'editar_aluno',child:Text('Editar frequência e cobrança',style:TextStyle(color:GridColors.textPrimary))),
+                  const PopupMenuItem(
+                      value: 'clonar_treino',
+                      child: Text('Clonar treino de outro aluno')),
+                  const PopupMenuItem(
+                      value: 'importar_treino',
+                      child: Text('Importar treino (MFIT / MyCoach)')),
+                  const PopupMenuItem(
+                      value: 'agendar_avaliacao',
+                      child: Text('Marcar avaliação física')),
+                  for (final area in {
+                    'dietas': 'Dieta',
+                    'suplementos': 'Suplementação',
+                    'medicamentos': 'Medicamentos',
+                    'atividade': 'Atividade',
+                    'corpo': 'Corpo',
+                    'metas': 'Metas',
+                    'exames': 'Exames'
+                  }.entries)
+                    PopupMenuItem(
+                        value: 'area_${area.key}', child: Text(area.value)),
+                  const PopupMenuItem(
+                      value: 'editar_aluno',
+                      child: Text('Editar frequência e cobrança',
+                          style: TextStyle(color: GridColors.textPrimary))),
                   const PopupMenuItem(
                     value: 'historico_treinos',
                     child: Row(
                       children: [
-                        Icon(Icons.history, color: CustomColors.primaryGreen, size: 18),
+                        Icon(Icons.history,
+                            color: CustomColors.primaryGreen, size: 18),
                         SizedBox(width: 8),
                         Text('Histórico de Treinos e Cargas',
-                            style: TextStyle(color: GridColors.textPrimary, fontWeight: FontWeight.bold)),
+                            style: TextStyle(
+                                color: GridColors.textPrimary,
+                                fontWeight: FontWeight.bold)),
                       ],
                     ),
                   ),
@@ -329,9 +383,11 @@ class _PersonalWorkspaceScreenState extends State<PersonalWorkspaceScreen>
                         ),
                       ),
                       Text(
-                        aluno.treinoAtualNome == null ? 'Monte a primeira ficha para este aluno.' : treinoVenceu
-                            ? 'Ficha VENCIDA há ${aluno.diasParaVencerTreino.abs()} dias (Trocar treino!)'
-                            : 'Vence em ${aluno.diasParaVencerTreino} dias (${aluno.validadeTreinoDias} dias de ciclo)',
+                        aluno.treinoAtualNome == null
+                            ? 'Monte a primeira ficha para este aluno.'
+                            : treinoVenceu
+                                ? 'Ficha VENCIDA há ${aluno.diasParaVencerTreino.abs()} dias (Trocar treino!)'
+                                : 'Vence em ${aluno.diasParaVencerTreino} dias (${aluno.validadeTreinoDias} dias de ciclo)',
                         style: TextStyle(
                           color: treinoVenceu
                               ? GridColors.error
@@ -360,9 +416,18 @@ class _PersonalWorkspaceScreenState extends State<PersonalWorkspaceScreen>
           // Métricas de Desempenho (Frequência, Tonelagem, Treinos)
           Row(
             children: [
-              Expanded(child:InkWell(onTap:()=>_modalNovoAluno(context,aluno:aluno),
-                child:Column(children:[Text('${aluno.frequenciaContratada}x/sem',style:const TextStyle(color:GridColors.secondaryDark,fontWeight:FontWeight.bold)),
-                  const Text('Contratada • editar',style:TextStyle(color:GridColors.textSecondary,fontSize:11))]))),
+              Expanded(
+                  child: InkWell(
+                      onTap: () => _modalNovoAluno(context, aluno: aluno),
+                      child: Column(children: [
+                        Text('${aluno.frequenciaContratada}x/sem',
+                            style: const TextStyle(
+                                color: GridColors.secondaryDark,
+                                fontWeight: FontWeight.bold)),
+                        const Text('Contratada • editar',
+                            style: TextStyle(
+                                color: GridColors.textSecondary, fontSize: 11))
+                      ]))),
               const SizedBox(width: 8),
               _buildMiniMetrica(
                   'Tonelagem',
@@ -375,18 +440,21 @@ class _PersonalWorkspaceScreenState extends State<PersonalWorkspaceScreen>
                   onTap: () => _modalHistoricoTreinosAluno(context, aluno),
                   borderRadius: BorderRadius.circular(8),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+                    padding:
+                        const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
                     decoration: BoxDecoration(
                       color: GridColors.background,
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: GridColors.info.withOpacity(0.3)),
+                      border:
+                          Border.all(color: GridColors.info.withOpacity(0.3)),
                     ),
                     child: Column(
                       children: [
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Icon(Icons.check_circle_outline, size: 14, color: GridColors.info),
+                            const Icon(Icons.check_circle_outline,
+                                size: 14, color: GridColors.info),
                             const SizedBox(width: 4),
                             Text(
                               '${aluno.totalTreinosConcluidos}',
@@ -469,17 +537,29 @@ class _PersonalWorkspaceScreenState extends State<PersonalWorkspaceScreen>
             ),
           ],
           const SizedBox(height: 10),
-          Align(alignment:Alignment.centerRight, child:Wrap(spacing:8,children:[
-            OutlinedButton.icon(onPressed:()=>_modalNovoAluno(context,aluno:aluno),icon:const Icon(Icons.edit_outlined),label:const Text('Frequência e cobrança')),
-            FilledButton.icon(onPressed:()=>_montarTreino(aluno),icon:const Icon(Icons.fitness_center),label:const Text('Montar treino')),
-          ])),
+          Align(
+              alignment: Alignment.centerRight,
+              child: Wrap(spacing: 8, children: [
+                OutlinedButton.icon(
+                    onPressed: () => _modalNovoAluno(context, aluno: aluno),
+                    icon: const Icon(Icons.edit_outlined),
+                    label: const Text('Frequência e cobrança')),
+                FilledButton.icon(
+                    onPressed: () => _montarTreino(aluno),
+                    icon: const Icon(Icons.fitness_center),
+                    label: const Text('Montar treino')),
+              ])),
           Align(
             alignment: Alignment.centerRight,
             child: TextButton.icon(
               onPressed: () => _modalHistoricoTreinosAluno(context, aluno),
-              icon: const Icon(Icons.history_edu, size: 16, color: CustomColors.primaryGreen),
+              icon: const Icon(Icons.history_edu,
+                  size: 16, color: CustomColors.primaryGreen),
               label: const Text('Ver Histórico de Treinos e Cargas',
-                  style: TextStyle(color: CustomColors.primaryGreen, fontSize: 12, fontWeight: FontWeight.bold)),
+                  style: TextStyle(
+                      color: CustomColors.primaryGreen,
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold)),
             ),
           ),
         ],
@@ -568,8 +648,7 @@ class _PersonalWorkspaceScreenState extends State<PersonalWorkspaceScreen>
   }
 
   Widget _buildCardAgenda(PersonalAgendamentoAulaModel agenda) {
-    final bool isRemarcada =
-        agenda.status == StatusAgendamentoAula.remarcada;
+    final bool isRemarcada = agenda.status == StatusAgendamentoAula.remarcada;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 14),
@@ -901,7 +980,8 @@ class _PersonalWorkspaceScreenState extends State<PersonalWorkspaceScreen>
                 : () async {
                     await _repo.registrarRecebimentoMensalidade(
                       alunoId: aluno.id,
-                      mesReferencia: '${DateTime.now().month.toString().padLeft(2,'0')}/${DateTime.now().year}',
+                      mesReferencia:
+                          '${DateTime.now().month.toString().padLeft(2, '0')}/${DateTime.now().year}',
                     );
                     _carregarDados();
                     if (mounted) {
@@ -915,12 +995,10 @@ class _PersonalWorkspaceScreenState extends State<PersonalWorkspaceScreen>
                     }
                   },
             style: ElevatedButton.styleFrom(
-              backgroundColor: isPago
-                  ? GridColors.divider
-                  : CustomColors.primaryGreen,
-              foregroundColor: isPago
-                  ? GridColors.textSecondary
-                  : GridColors.textOnPrimary,
+              backgroundColor:
+                  isPago ? GridColors.divider : CustomColors.primaryGreen,
+              foregroundColor:
+                  isPago ? GridColors.textSecondary : GridColors.textOnPrimary,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),
               ),
@@ -942,14 +1020,13 @@ class _PersonalWorkspaceScreenState extends State<PersonalWorkspaceScreen>
   Widget _buildAbaAlertas() {
     final alunosComTreinoVencendo =
         _alunos.where((a) => a.alertaTreinoVencendo).toList();
-    final alunosEmDebito =
-        _alunos.where((a) => a.alertaInadimplente).toList();
-    final alunosAusentes =
-        _alunos.where((a) => a.diasSemTreinar >= 3).toList();
+    final alunosEmDebito = _alunos.where((a) => a.alertaInadimplente).toList();
+    final alunosAusentes = _alunos.where((a) => a.diasSemTreinar >= 3).toList();
 
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        const AgendaAvaliacoesLista(),
         // Seção: Fichas de Treino Vencendo ou Vencidas
         _buildTituloSecaoAlerta('Fichas de Treino a Vencer / Vencidas',
             Icons.fitness_center, GridColors.secondaryDark),
@@ -963,7 +1040,9 @@ class _PersonalWorkspaceScreenState extends State<PersonalWorkspaceScreen>
                     : 'Ficha "${a.treinoAtualNome}" vence em ${a.diasParaVencerTreino} dias.',
                 botaoTexto: 'Atualizar Treino',
                 icone: Icons.warning_amber_rounded,
-                cor: a.treinoVencido ? GridColors.error : GridColors.secondaryDark,
+                cor: a.treinoVencido
+                    ? GridColors.error
+                    : GridColors.secondaryDark,
                 onAcao: () => _modalDefinirValidadeTreino(context, a),
               )),
         const SizedBox(height: 20),
@@ -984,7 +1063,8 @@ class _PersonalWorkspaceScreenState extends State<PersonalWorkspaceScreen>
                 onAcao: () async {
                   await _repo.registrarRecebimentoMensalidade(
                     alunoId: a.id,
-                    mesReferencia: '${DateTime.now().month.toString().padLeft(2,'0')}/${DateTime.now().year}',
+                    mesReferencia:
+                        '${DateTime.now().month.toString().padLeft(2, '0')}/${DateTime.now().year}',
                   );
                   _carregarDados();
                 },
@@ -1104,8 +1184,8 @@ class _PersonalWorkspaceScreenState extends State<PersonalWorkspaceScreen>
               ),
             ),
             child: Text(botaoTexto,
-                style: const TextStyle(
-                    fontWeight: FontWeight.bold, fontSize: 12)),
+                style:
+                    const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
           ),
         ],
       ),
@@ -1180,7 +1260,9 @@ class _PersonalWorkspaceScreenState extends State<PersonalWorkspaceScreen>
                     selectedColor: CustomColors.primaryGreen,
                     backgroundColor: GridColors.background,
                     labelStyle: TextStyle(
-                      color: isSelected ? GridColors.textOnPrimary : GridColors.textPrimary,
+                      color: isSelected
+                          ? GridColors.textOnPrimary
+                          : GridColors.textPrimary,
                       fontWeight: FontWeight.bold,
                     ),
                     onSelected: (val) {
@@ -1223,7 +1305,6 @@ class _PersonalWorkspaceScreenState extends State<PersonalWorkspaceScreen>
     List<SessaoTreinoRegistroModel> sessoes =
         await _repo.getHistoricoAluno(aluno.id);
 
-
     if (!context.mounted) return;
 
     showModalBottomSheet(
@@ -1255,7 +1336,8 @@ class _PersonalWorkspaceScreenState extends State<PersonalWorkspaceScreen>
                 Row(
                   children: [
                     CircleAvatar(
-                      backgroundColor: CustomColors.primaryGreen.withOpacity(0.2),
+                      backgroundColor:
+                          CustomColors.primaryGreen.withOpacity(0.2),
                       foregroundColor: CustomColors.primaryGreen,
                       child: const Icon(Icons.history),
                     ),
@@ -1283,179 +1365,200 @@ class _PersonalWorkspaceScreenState extends State<PersonalWorkspaceScreen>
                       ),
                     ),
                     IconButton(
-                      icon: const Icon(Icons.close, color: GridColors.textSecondary),
+                      icon: const Icon(Icons.close,
+                          color: GridColors.textSecondary),
                       onPressed: () => Navigator.pop(ctx),
                     ),
                   ],
                 ),
                 const Divider(color: GridColors.divider, height: 24),
                 Expanded(
-                  child: sessoes.isEmpty ? const Center(child:Text('Nenhum treino concluído por este aluno.',style:TextStyle(color:GridColors.textSecondary))) : ListView.separated(
-                    itemCount: sessoes.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 12),
-                    itemBuilder: (context, idx) {
-                      final sessao = sessoes[idx];
-                      final minutos = sessao.duracaoSegundos ~/ 60;
+                  child: sessoes.isEmpty
+                      ? const Center(
+                          child: Text('Nenhum treino concluído por este aluno.',
+                              style:
+                                  TextStyle(color: GridColors.textSecondary)))
+                      : ListView.separated(
+                          itemCount: sessoes.length,
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(height: 12),
+                          itemBuilder: (context, idx) {
+                            final sessao = sessoes[idx];
+                            final minutos = sessao.duracaoSegundos ~/ 60;
 
-                      return Container(
-                        decoration: BoxDecoration(
-                          color: GridColors.background,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: idx == 0
-                                ? CustomColors.primaryGreen.withOpacity(0.5)
-                                : GridColors.divider,
-                          ),
-                        ),
-                        child: Theme(
-                          data: Theme.of(context).copyWith(
-                            dividerColor: Colors.transparent,
-                          ),
-                          child: ExpansionTile(
-                            initiallyExpanded: idx == 0,
-                            iconColor: CustomColors.primaryGreen,
-                            collapsedIconColor: GridColors.textSecondary,
-                            tilePadding: const EdgeInsets.symmetric(
-                                horizontal: 14, vertical: 4),
-                            title: Row(
-                              children: [
-                                CircleAvatar(
-                                  radius: 12,
-                                  backgroundColor: CustomColors.primaryGreen,
-                                  foregroundColor: GridColors.textOnPrimary,
-                                  child: Text(
-                                    sessao.divisaoLetra,
-                                    style: const TextStyle(
-                                        fontWeight: FontWeight.w900,
-                                        fontSize: 11),
-                                  ),
+                            return Container(
+                              decoration: BoxDecoration(
+                                color: GridColors.background,
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(
+                                  color: idx == 0
+                                      ? CustomColors.primaryGreen
+                                          .withOpacity(0.5)
+                                      : GridColors.divider,
                                 ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    sessao.divisaoNome,
-                                    style: const TextStyle(
-                                      color: GridColors.textPrimary,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 14,
-                                    ),
-                                  ),
-                                ),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 8, vertical: 2),
-                                  decoration: BoxDecoration(
-                                    color: GridColors.secondaryDark.withOpacity(0.15),
-                                    borderRadius: BorderRadius.circular(6),
-                                  ),
-                                  child: Text(
-                                    'RPE ${sessao.rpe}/10',
-                                    style: const TextStyle(
-                                      color: GridColors.secondaryDark,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 11,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                            subtitle: Padding(
-                              padding: const EdgeInsets.only(top: 4),
-                              child: Row(
-                                children: [
-                                  const Icon(Icons.calendar_today,
-                                      size: 12, color: GridColors.textSecondary),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    sessao.dataHoraInicio,
-                                    style: const TextStyle(
-                                      color: GridColors.textSecondary,
-                                      fontSize: 11,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 10),
-                                  const Icon(Icons.timer_outlined,
-                                      size: 12, color: GridColors.textSecondary),
-                                  const SizedBox(width: 4),
-                                  Text(
-                                    '$minutos min',
-                                    style: const TextStyle(
-                                      color: GridColors.textSecondary,
-                                      fontSize: 11,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Text(
-                                    '${sessao.exerciciosExecutados.length} exercícios',
-                                    style: const TextStyle(
-                                      color: CustomColors.primaryGreen,
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ],
                               ),
-                            ),
-                            children: [
-                              if (sessao.feedbackAluno != null &&
-                                  sessao.feedbackAluno!.isNotEmpty) ...[
-                                Container(
-                                  margin: const EdgeInsets.symmetric(
-                                      horizontal: 14, vertical: 6),
-                                  padding: const EdgeInsets.all(10),
-                                  decoration: BoxDecoration(
-                                    color: GridColors.card,
-                                    borderRadius: BorderRadius.circular(8),
-                                    border: Border.all(
-                                        color: GridColors.divider),
-                                  ),
-                                  child: Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
+                              child: Theme(
+                                data: Theme.of(context).copyWith(
+                                  dividerColor: Colors.transparent,
+                                ),
+                                child: ExpansionTile(
+                                  initiallyExpanded: idx == 0,
+                                  iconColor: CustomColors.primaryGreen,
+                                  collapsedIconColor: GridColors.textSecondary,
+                                  tilePadding: const EdgeInsets.symmetric(
+                                      horizontal: 14, vertical: 4),
+                                  title: Row(
                                     children: [
-                                      const Icon(Icons.chat_bubble_outline,
-                                          size: 14, color: GridColors.info),
-                                      const SizedBox(width: 6),
+                                      CircleAvatar(
+                                        radius: 12,
+                                        backgroundColor:
+                                            CustomColors.primaryGreen,
+                                        foregroundColor:
+                                            GridColors.textOnPrimary,
+                                        child: Text(
+                                          sessao.divisaoLetra,
+                                          style: const TextStyle(
+                                              fontWeight: FontWeight.w900,
+                                              fontSize: 11),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
                                       Expanded(
                                         child: Text(
-                                          '"${sessao.feedbackAluno}"',
+                                          sessao.divisaoNome,
                                           style: const TextStyle(
-                                            color: GridColors.textSecondary,
-                                            fontSize: 12,
-                                            fontStyle: FontStyle.italic,
+                                            color: GridColors.textPrimary,
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 14,
+                                          ),
+                                        ),
+                                      ),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 8, vertical: 2),
+                                        decoration: BoxDecoration(
+                                          color: GridColors.secondaryDark
+                                              .withOpacity(0.15),
+                                          borderRadius:
+                                              BorderRadius.circular(6),
+                                        ),
+                                        child: Text(
+                                          'RPE ${sessao.rpe}/10',
+                                          style: const TextStyle(
+                                            color: GridColors.secondaryDark,
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 11,
                                           ),
                                         ),
                                       ),
                                     ],
                                   ),
-                                ),
-                              ],
-                              Padding(
-                                padding:
-                                    const EdgeInsets.fromLTRB(14, 4, 14, 14),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  subtitle: Padding(
+                                    padding: const EdgeInsets.only(top: 4),
+                                    child: Row(
+                                      children: [
+                                        const Icon(Icons.calendar_today,
+                                            size: 12,
+                                            color: GridColors.textSecondary),
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          sessao.dataHoraInicio,
+                                          style: const TextStyle(
+                                            color: GridColors.textSecondary,
+                                            fontSize: 11,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 10),
+                                        const Icon(Icons.timer_outlined,
+                                            size: 12,
+                                            color: GridColors.textSecondary),
+                                        const SizedBox(width: 4),
+                                        Text(
+                                          '$minutos min',
+                                          style: const TextStyle(
+                                            color: GridColors.textSecondary,
+                                            fontSize: 11,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 10),
+                                        Text(
+                                          '${sessao.exerciciosExecutados.length} exercícios',
+                                          style: const TextStyle(
+                                            color: CustomColors.primaryGreen,
+                                            fontSize: 11,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
                                   children: [
-                                    const Text(
-                                      'Exercícios Realizados e Cargas:',
-                                      style: TextStyle(
-                                        color: GridColors.textPrimary,
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.bold,
+                                    if (sessao.feedbackAluno != null &&
+                                        sessao.feedbackAluno!.isNotEmpty) ...[
+                                      Container(
+                                        margin: const EdgeInsets.symmetric(
+                                            horizontal: 14, vertical: 6),
+                                        padding: const EdgeInsets.all(10),
+                                        decoration: BoxDecoration(
+                                          color: GridColors.card,
+                                          borderRadius:
+                                              BorderRadius.circular(8),
+                                          border: Border.all(
+                                              color: GridColors.divider),
+                                        ),
+                                        child: Row(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            const Icon(
+                                                Icons.chat_bubble_outline,
+                                                size: 14,
+                                                color: GridColors.info),
+                                            const SizedBox(width: 6),
+                                            Expanded(
+                                              child: Text(
+                                                '"${sessao.feedbackAluno}"',
+                                                style: const TextStyle(
+                                                  color:
+                                                      GridColors.textSecondary,
+                                                  fontSize: 12,
+                                                  fontStyle: FontStyle.italic,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                    Padding(
+                                      padding: const EdgeInsets.fromLTRB(
+                                          14, 4, 14, 14),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          const Text(
+                                            'Exercícios Realizados e Cargas:',
+                                            style: TextStyle(
+                                              color: GridColors.textPrimary,
+                                              fontSize: 12,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 8),
+                                          ...sessao.exerciciosExecutados.map(
+                                              (ex) =>
+                                                  _buildItemExercicioExecutado(
+                                                      ex)),
+                                        ],
                                       ),
                                     ),
-                                    const SizedBox(height: 8),
-                                    ...sessao.exerciciosExecutados
-                                        .map((ex) => _buildItemExercicioExecutado(ex)),
                                   ],
                                 ),
                               ),
-                            ],
-                          ),
+                            );
+                          },
                         ),
-                      );
-                    },
-                  ),
                 ),
               ],
             ),
@@ -1569,10 +1672,8 @@ class _PersonalWorkspaceScreenState extends State<PersonalWorkspaceScreen>
 
   void _modalRemarcarAula(
       BuildContext context, PersonalAgendamentoAulaModel agenda) {
-    final horarioController =
-        TextEditingController(text: agenda.horarioInicio);
-    final academiaController =
-        TextEditingController(text: agenda.academiaNome);
+    final horarioController = TextEditingController(text: agenda.horarioInicio);
+    final academiaController = TextEditingController(text: agenda.academiaNome);
     final motivoController = TextEditingController();
 
     showModalBottomSheet(
@@ -1779,26 +1880,42 @@ class _PersonalWorkspaceScreenState extends State<PersonalWorkspaceScreen>
     );
   }
 
-  Future<void> _modalNovoAluno(BuildContext context, {PersonalAlunoGestaoModel? aluno}) async {
+  Future<void> _modalNovoAluno(BuildContext context,
+      {PersonalAlunoGestaoModel? aluno}) async {
     final salvo = await showModalBottomSheet<PersonalAlunoGestaoModel>(
-      context: context, backgroundColor: GridColors.card, isScrollControlled: true,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
-      builder: (_) => PersonalAlunoSheet(aluno: aluno));
+        context: context,
+        backgroundColor: GridColors.card,
+        isScrollControlled: true,
+        shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+        builder: (_) => PersonalAlunoSheet(aluno: aluno));
     if (salvo != null && context.mounted) {
       await _carregarDados();
-      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        backgroundColor:CustomColors.primaryGreen,content:Text('Aluno salvo. Alterações offline ficam pendentes para sincronizar.',style:TextStyle(color:GridColors.textOnPrimary))));
+      if (context.mounted)
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            backgroundColor: CustomColors.primaryGreen,
+            content: Text(
+                'Aluno salvo. Alterações offline ficam pendentes para sincronizar.',
+                style: TextStyle(color: GridColors.textOnPrimary))));
     }
   }
 
   Future<void> _montarTreino(PersonalAlunoGestaoModel aluno) async {
-    final planos = await FitnessOfflineRepository().getPlanosTreino(alunoId:aluno.id);
+    final planos = await _repo.getFichasAluno(aluno.id);
     if (!mounted) return;
-    final retorno = await Navigator.push<PlanoTreinoModel>(context,MaterialPageRoute(
-      builder:(_) => MontadorTreinoScreen(alunoId:aluno.id,alunoNome:aluno.nome,
-        planoParaEditar:planos.where((p)=>!p.isTemplate && p.ativo).firstOrNull)));
-    if (retorno!=null) {
-      await _repo.salvarAluno(aluno.copyWith(treinoAtualNome:retorno.titulo,dataInicioTreino:retorno.dataInicio));
+    final retorno = await Navigator.push<PlanoTreinoModel>(
+        context,
+        MaterialPageRoute(
+            builder: (_) => MontadorTreinoScreen(
+                alunoId: aluno.id,
+                alunoNome: aluno.nome,
+                planoParaEditar: planos
+                    .where((p) => !p.isTemplate && p.ativo)
+                    .firstOrNull)));
+    if (retorno != null) {
+      await _repo.salvarAluno(aluno.copyWith(
+          treinoAtualNome: retorno.titulo,
+          dataInicioTreino: retorno.dataInicio));
       if (mounted) await _carregarDados();
     }
   }

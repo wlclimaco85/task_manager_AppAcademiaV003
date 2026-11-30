@@ -1,3 +1,4 @@
+import 'registro_fitness_pessoal.dart';
 import 'dart:convert';
 import 'package:task_manager_flutter/data/services/fitness_conta_sync.dart';
 import 'package:flutter/services.dart' show rootBundle;
@@ -154,7 +155,8 @@ class NutricaoFarmacoOfflineRepository {
   // 2. DIETAS & PROTOCOLOS DE MACRONUTRIENTES
   // ─────────────────────────────────────────────────────────────────────────────
 
-  Future<List<DietaProtocoloModel>> getDietas({String? alunoId}) async {
+  Future<List<DietaProtocoloModel>> getDietas(
+      {String? alunoId, bool todos = false}) async {
     final prefs = await SharedPreferences.getInstance();
     final key = FitnessContaSync.chave(_kDietasKey);
     final remoto = await FitnessContaSync.carregar('dietas');
@@ -182,12 +184,14 @@ class NutricaoFarmacoOfflineRepository {
           .where((d) => d.alunoId == alunoId || d.alunoId.isEmpty)
           .toList();
     }
-    return lista;
+    return todos
+        ? lista
+        : lista.where((e) => registroFitnessPessoal(e.toMap())).toList();
   }
 
   Future<void> salvarDieta(DietaProtocoloModel dieta) async {
     final chave = FitnessContaSync.chave(_kDietasKey);
-    final lista = await getDietas();
+    final lista = await getDietas(todos: true);
     if (FitnessContaSync.chave(_kDietasKey) != chave) {
       throw StateError('A conta mudou. Abra a dieta novamente.');
     }
@@ -222,7 +226,7 @@ class NutricaoFarmacoOfflineRepository {
   // ─────────────────────────────────────────────────────────────────────────────
 
   Future<List<MedicamentoProtocoloModel>> getMedicamentos(
-      {String? alunoId}) async {
+      {String? alunoId, bool todos = false}) async {
     final prefs = await SharedPreferences.getInstance();
     final key = FitnessContaSync.chave(_kMedicamentosKey);
     final remoto = await FitnessContaSync.carregar('medicamentos');
@@ -251,11 +255,13 @@ class NutricaoFarmacoOfflineRepository {
           .where((m) => m.alunoId == alunoId || m.alunoId.isEmpty)
           .toList();
     }
-    return lista;
+    return todos
+        ? lista
+        : lista.where((e) => registroFitnessPessoal(e.toMap())).toList();
   }
 
   Future<void> salvarMedicamento(MedicamentoProtocoloModel med) async {
-    final lista = await getMedicamentos();
+    final lista = await getMedicamentos(todos: true);
     final idx = lista.indexWhere((m) => m.id == med.id);
     if (idx >= 0) {
       lista[idx] = med;
@@ -278,7 +284,7 @@ class NutricaoFarmacoOfflineRepository {
   // ─────────────────────────────────────────────────────────────────────────────
 
   Future<List<SuplementoProtocoloModel>> getSuplementos(
-      {String? alunoId}) async {
+      {String? alunoId, bool todos = false}) async {
     final prefs = await SharedPreferences.getInstance();
     final key = FitnessContaSync.chave(_kSuplementosKey);
     final remoto = await FitnessContaSync.carregar('suplementos');
@@ -307,11 +313,13 @@ class NutricaoFarmacoOfflineRepository {
           .where((s) => s.alunoId == alunoId || s.alunoId.isEmpty)
           .toList();
     }
-    return lista;
+    return todos
+        ? lista
+        : lista.where((e) => registroFitnessPessoal(e.toMap())).toList();
   }
 
   Future<void> salvarSuplemento(SuplementoProtocoloModel sup) async {
-    final lista = await getSuplementos();
+    final lista = await getSuplementos(todos: true);
     final idx = lista.indexWhere((s) => s.id == sup.id);
     if (idx >= 0) {
       lista[idx] = sup;

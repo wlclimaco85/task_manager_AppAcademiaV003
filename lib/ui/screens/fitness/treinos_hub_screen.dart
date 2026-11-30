@@ -1,3 +1,5 @@
+import 'package:task_manager_flutter/ui/widgets/acoes_preparar_treino.dart';
+import 'package:task_manager_flutter/data/services/registro_fitness_pessoal.dart';
 import 'package:flutter/material.dart';
 import 'package:task_manager_flutter/ui/widgets/detalhes_sessao_treino.dart';
 import 'package:task_manager_flutter/ui/widgets/midias_sessao_treino.dart';
@@ -40,14 +42,16 @@ class _TreinosHubScreenState extends State<TreinosHubScreen>
     setState(() => _loading = true);
     final planos = await _repository.getPlanosTreino();
     final sessoes = await _repository.getSessoesConcluidas();
-    
+
     // Dispara verificações inteligentes de lembretes e inatividade em background
     FitnessPushNotificationService().inicializarVerificacoesAutomaticas();
 
     if (mounted) {
       setState(() {
-        _planos = planos;
-        _sessoes = sessoes;
+        _planos =
+            planos.where((p) => registroFitnessPessoal(p.toMap())).toList();
+        _sessoes =
+            sessoes.where((p) => registroFitnessPessoal(p.toMap())).toList();
         _loading = false;
       });
     }
@@ -67,15 +71,31 @@ class _TreinosHubScreenState extends State<TreinosHubScreen>
     return Scaffold(
       backgroundColor: GridColors.background,
       appBar: AppBar(
-        title: const Text('Treinos & Prescrição', style: TextStyle(fontWeight: FontWeight.w700)),
+        title: const Text('Treinos & Prescrição',
+            style: TextStyle(fontWeight: FontWeight.w700)),
         actions: [
+          PopupMenuButton<String>(
+              tooltip: 'Copiar ou importar treino',
+              onSelected: (v) async {
+                await prepararTreinoParaDestino(context,
+                    importar: v == 'importar');
+                if (mounted) _carregarDados();
+              },
+              itemBuilder: (_) => const [
+                    PopupMenuItem(
+                        value: 'clonar', child: Text('Clonar treino para mim')),
+                    PopupMenuItem(
+                        value: 'importar',
+                        child: Text('Importar treino (MFIT / MyCoach)'))
+                  ]),
           IconButton(
             tooltip: 'Biblioteca de Exercícios',
             icon: const Icon(Icons.fitness_center, color: GridColors.primary),
             onPressed: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => const BibliotecaExerciciosScreen()),
+                MaterialPageRoute(
+                    builder: (_) => const BibliotecaExerciciosScreen()),
               );
             },
           ),
@@ -90,7 +110,8 @@ class _TreinosHubScreenState extends State<TreinosHubScreen>
           indicatorColor: GridColors.primary,
           labelColor: GridColors.primary,
           unselectedLabelColor: GridColors.textSecondary,
-          labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+          labelStyle:
+              const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
           tabs: const [
             Tab(text: 'Fichas Ativas'),
             Tab(text: 'Modelos / Templates'),
@@ -100,9 +121,11 @@ class _TreinosHubScreenState extends State<TreinosHubScreen>
       ),
       body: Center(
         child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: isDesktopOrWeb ? 1100 : double.infinity),
+          constraints:
+              BoxConstraints(maxWidth: isDesktopOrWeb ? 1100 : double.infinity),
           child: _loading
-              ? const Center(child: CircularProgressIndicator(color: GridColors.primary))
+              ? const Center(
+                  child: CircularProgressIndicator(color: GridColors.primary))
               : TabBarView(
                   controller: _tabController,
                   children: [
@@ -117,7 +140,8 @@ class _TreinosHubScreenState extends State<TreinosHubScreen>
         backgroundColor: GridColors.buttonBackground,
         foregroundColor: GridColors.buttonText,
         icon: const Icon(Icons.add),
-        label: const Text('Prescrever Treino', style: TextStyle(fontWeight: FontWeight.w600)),
+        label: const Text('Prescrever Treino',
+            style: TextStyle(fontWeight: FontWeight.w600)),
         onPressed: () async {
           final res = await Navigator.push(
             context,
@@ -130,7 +154,8 @@ class _TreinosHubScreenState extends State<TreinosHubScreen>
   }
 
   Widget _buildListaFichas({required bool apenasTemplates}) {
-    final filtrados = _planos.where((p) => p.isTemplate == apenasTemplates).toList();
+    final filtrados =
+        _planos.where((p) => p.isTemplate == apenasTemplates).toList();
 
     if (filtrados.isEmpty) {
       return Center(
@@ -139,11 +164,15 @@ class _TreinosHubScreenState extends State<TreinosHubScreen>
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.assignment_outlined, size: 54, color: GridColors.textMuted),
+              Icon(Icons.assignment_outlined,
+                  size: 54, color: GridColors.textMuted),
               const SizedBox(height: 14),
               Text(
-                apenasTemplates ? 'Nenhum template salvo' : 'Nenhuma ficha de treino ativa',
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+                apenasTemplates
+                    ? 'Nenhum template salvo'
+                    : 'Nenhuma ficha de treino ativa',
+                style:
+                    const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 6),
               const Text(
@@ -190,18 +219,21 @@ class _TreinosHubScreenState extends State<TreinosHubScreen>
                     children: [
                       Text(
                         plano.titulo,
-                        style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+                        style: const TextStyle(
+                            fontWeight: FontWeight.w800, fontSize: 16),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         'Aluno: ${plano.alunoNome} • Objetivo: ${plano.objetivo}',
-                        style: const TextStyle(color: GridColors.textSecondary, fontSize: 13),
+                        style: const TextStyle(
+                            color: GridColors.textSecondary, fontSize: 13),
                       ),
                     ],
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
                     color: GridColors.primarySubtle,
                     borderRadius: BorderRadius.circular(8),
@@ -222,13 +254,17 @@ class _TreinosHubScreenState extends State<TreinosHubScreen>
             // Divisões da Ficha (Treino A, Treino B, Treino C)
             const Text(
               'Divisões de Treino:',
-              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: GridColors.textSecondary),
+              style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 13,
+                  color: GridColors.textSecondary),
             ),
             const SizedBox(height: 8),
             for (final div in plano.divisoes)
               Container(
                 margin: const EdgeInsets.only(bottom: 8),
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
                   color: GridColors.filterBackground,
                   borderRadius: BorderRadius.circular(12),
@@ -239,22 +275,35 @@ class _TreinosHubScreenState extends State<TreinosHubScreen>
                       radius: 12,
                       backgroundColor: GridColors.primary,
                       foregroundColor: Colors.white,
-                      child: Text(div.letra, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 11)),
+                      child: Text(div.letra,
+                          style: const TextStyle(
+                              fontWeight: FontWeight.w800, fontSize: 11)),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: InkWell(
-                        onTap: () => _modalVisualizarFichaDivisao(context, div, plano),
+                        onTap: () =>
+                            _modalVisualizarFichaDivisao(context, div, plano),
                         borderRadius: BorderRadius.circular(8),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(div.nome, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+                            Text(div.nome,
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w700, fontSize: 13)),
                             Wrap(
-                              spacing: 6, runSpacing: 2,
+                              spacing: 6,
+                              runSpacing: 2,
                               children: [
-                                Text('${div.exercicios.length} exercícios', style: const TextStyle(fontSize: 11, color: GridColors.textSecondary)),
-                                const Text('• Toque p/ ver ficha', style: TextStyle(fontSize: 11, color: GridColors.primary, fontWeight: FontWeight.bold)),
+                                Text('${div.exercicios.length} exercícios',
+                                    style: const TextStyle(
+                                        fontSize: 11,
+                                        color: GridColors.textSecondary)),
+                                const Text('• Toque p/ ver ficha',
+                                    style: TextStyle(
+                                        fontSize: 11,
+                                        color: GridColors.primary,
+                                        fontWeight: FontWeight.bold)),
                               ],
                             ),
                           ],
@@ -265,20 +314,25 @@ class _TreinosHubScreenState extends State<TreinosHubScreen>
                       style: OutlinedButton.styleFrom(
                         foregroundColor: GridColors.primary,
                         side: const BorderSide(color: GridColors.primary),
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                        textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 8),
+                        textStyle: const TextStyle(
+                            fontSize: 12, fontWeight: FontWeight.w700),
                       ),
                       icon: const Icon(Icons.visibility_outlined, size: 16),
                       label: const Text('Ver Ficha'),
-                      onPressed: () => _modalVisualizarFichaDivisao(context, div, plano),
+                      onPressed: () =>
+                          _modalVisualizarFichaDivisao(context, div, plano),
                     ),
                     const SizedBox(width: 8),
                     ElevatedButton.icon(
                       style: ElevatedButton.styleFrom(
                         backgroundColor: GridColors.primary,
                         foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                        textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 8),
+                        textStyle: const TextStyle(
+                            fontSize: 12, fontWeight: FontWeight.w700),
                       ),
                       icon: const Icon(Icons.play_arrow, size: 16),
                       label: const Text('Treinar'),
@@ -314,9 +368,12 @@ class _TreinosHubScreenState extends State<TreinosHubScreen>
                     nomeArquivo: nomeArquivoPdf('Ficha', plano.titulo),
                     gerar: () async {
                       final catalogo = {
-                        for (final e in await FitnessOfflineRepository().getExercicios()) e.id: e,
+                        for (final e
+                            in await FitnessOfflineRepository().getExercicios())
+                          e.id: e,
                       };
-                      return FichaDietaPdf.fichaTreino(plano, catalogo: catalogo);
+                      return FichaDietaPdf.fichaTreino(plano,
+                          catalogo: catalogo);
                     },
                   ),
                 ),
@@ -327,7 +384,8 @@ class _TreinosHubScreenState extends State<TreinosHubScreen>
                     final res = await Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => MontadorTreinoScreen(planoParaEditar: plano),
+                        builder: (_) =>
+                            MontadorTreinoScreen(planoParaEditar: plano),
                       ),
                     );
                     if (res != null) _carregarDados();
@@ -349,7 +407,8 @@ class _TreinosHubScreenState extends State<TreinosHubScreen>
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.history_toggle_off, size: 54, color: GridColors.textMuted),
+              Icon(Icons.history_toggle_off,
+                  size: 54, color: GridColors.textMuted),
               const SizedBox(height: 14),
               const Text(
                 'Nenhum treino concluído ainda',
@@ -398,48 +457,64 @@ class _TreinosHubScreenState extends State<TreinosHubScreen>
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 4),
-                Text('Data: $data • Duração: $duracaoMin min • RPE ${sessao.rpe}/10'),
+                Text(
+                    'Data: $data • Duração: $duracaoMin min • RPE ${sessao.rpe}/10'),
                 TextButton.icon(
                   icon: const Icon(Icons.visibility_outlined),
                   label: const Text('Ver detalhes'),
                   onPressed: () async {
-                    await showDialog(context: context,
-                      builder: (_) => DetalhesSessaoTreino(sessao: sessao));
+                    await showDialog(
+                        context: context,
+                        builder: (_) => DetalhesSessaoTreino(sessao: sessao));
                     if (mounted) await _carregarDados();
                   },
                 ),
-                Text('${sessao.fotosDoTreino.length} fotos • ${sessao.videosDoTreino.length} vídeos'),
+                Text(
+                    '${sessao.fotosDoTreino.length} fotos • ${sessao.videosDoTreino.length} vídeos'),
                 if (sessao.fotosDoTreino.isNotEmpty)
-                  MidiasSessaoTreinoGaleria(fotosBase64: sessao.fotosDoTreino,
-                    videosUrls: const [], compacta: true),
+                  MidiasSessaoTreinoGaleria(
+                      fotosBase64: sessao.fotosDoTreino,
+                      videosUrls: const [],
+                      compacta: true),
                 TextButton.icon(
                   icon: const Icon(Icons.photo_library_outlined),
                   label: const Text('Fotos e vídeos'),
                   onPressed: () async {
-                    final atualizada = await editarMidiasSessaoTreino(context, sessao);
+                    final atualizada =
+                        await editarMidiasSessaoTreino(context, sessao);
                     if (atualizada != null && mounted) await _carregarDados();
                   },
                 ),
                 if (sessao.feedbackAluno != null)
                   Text(
                     '"${sessao.feedbackAluno}"',
-                    style: const TextStyle(fontStyle: FontStyle.italic, color: GridColors.primaryDark),
+                    style: const TextStyle(
+                        fontStyle: FontStyle.italic,
+                        color: GridColors.primaryDark),
                   ),
                 const SizedBox(height: 4),
                 Row(
                   children: [
                     Icon(
-                      sessao.sincronizado ? Icons.cloud_done : Icons.cloud_queue,
+                      sessao.sincronizado
+                          ? Icons.cloud_done
+                          : Icons.cloud_queue,
                       size: 14,
-                      color: sessao.sincronizado ? GridColors.success : GridColors.warning,
+                      color: sessao.sincronizado
+                          ? GridColors.success
+                          : GridColors.warning,
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      sessao.sincronizado ? 'Sincronizado na Nuvem' : 'Salvo no Celular (Offline)',
+                      sessao.sincronizado
+                          ? 'Sincronizado na Nuvem'
+                          : 'Salvo no Celular (Offline)',
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
-                        color: sessao.sincronizado ? GridColors.success : GridColors.warning,
+                        color: sessao.sincronizado
+                            ? GridColors.success
+                            : GridColors.warning,
                       ),
                     ),
                   ],
@@ -487,7 +562,8 @@ class _TreinosHubScreenState extends State<TreinosHubScreen>
                     foregroundColor: Colors.white,
                     child: Text(
                       div.letra,
-                      style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16),
+                      style: const TextStyle(
+                          fontWeight: FontWeight.w900, fontSize: 16),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -497,11 +573,13 @@ class _TreinosHubScreenState extends State<TreinosHubScreen>
                       children: [
                         Text(
                           div.nome,
-                          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 17),
+                          style: const TextStyle(
+                              fontWeight: FontWeight.w800, fontSize: 17),
                         ),
                         Text(
                           '${plano.titulo} • Aluno: ${plano.alunoNome}',
-                          style: const TextStyle(color: GridColors.textSecondary, fontSize: 12),
+                          style: const TextStyle(
+                              color: GridColors.textSecondary, fontSize: 12),
                         ),
                       ],
                     ),
@@ -515,42 +593,56 @@ class _TreinosHubScreenState extends State<TreinosHubScreen>
               const SizedBox(height: 12),
               // Resumo didático da divisão
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
                   color: GridColors.primarySubtle.withOpacity(0.4),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: GridColors.primary.withOpacity(0.2)),
+                  border:
+                      Border.all(color: GridColors.primary.withOpacity(0.2)),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.fitness_center, size: 16, color: GridColors.primaryDark),
+                        const Icon(Icons.fitness_center,
+                            size: 16, color: GridColors.primaryDark),
                         const SizedBox(width: 6),
                         Text(
                           '${div.exercicios.length} exercícios',
-                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: GridColors.primaryDark),
+                          style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 12,
+                              color: GridColors.primaryDark),
                         ),
                       ],
                     ),
                     Row(
                       children: [
-                        const Icon(Icons.timer_outlined, size: 16, color: GridColors.primaryDark),
+                        const Icon(Icons.timer_outlined,
+                            size: 16, color: GridColors.primaryDark),
                         const SizedBox(width: 6),
                         const Text(
                           '~45-60 min',
-                          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: GridColors.primaryDark),
+                          style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 12,
+                              color: GridColors.primaryDark),
                         ),
                       ],
                     ),
                     Row(
                       children: [
-                        const Icon(Icons.flag_outlined, size: 16, color: GridColors.primaryDark),
+                        const Icon(Icons.flag_outlined,
+                            size: 16, color: GridColors.primaryDark),
                         const SizedBox(width: 6),
                         Text(
                           plano.objetivo,
-                          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12, color: GridColors.primaryDark),
+                          style: const TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 12,
+                              color: GridColors.primaryDark),
                         ),
                       ],
                     ),
@@ -560,7 +652,10 @@ class _TreinosHubScreenState extends State<TreinosHubScreen>
               const SizedBox(height: 14),
               const Text(
                 'Ficha Completa de Exercícios:',
-                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: GridColors.textSecondary),
+                style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 14,
+                    color: GridColors.textSecondary),
               ),
               const SizedBox(height: 10),
               // Lista didática e autoexplicativa dos exercícios
@@ -596,18 +691,23 @@ class _TreinosHubScreenState extends State<TreinosHubScreen>
                                       foregroundColor: GridColors.primaryDark,
                                       child: Text(
                                         '${idx + 1}',
-                                        style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 11),
+                                        style: const TextStyle(
+                                            fontWeight: FontWeight.w900,
+                                            fontSize: 11),
                                       ),
                                     ),
                                     const SizedBox(width: 10),
                                     Expanded(
                                       child: Text(
                                         ex.exercicioNome,
-                                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                                        style: const TextStyle(
+                                            fontWeight: FontWeight.w700,
+                                            fontSize: 14),
                                       ),
                                     ),
                                     Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 8, vertical: 3),
                                       decoration: BoxDecoration(
                                         color: GridColors.primarySubtle,
                                         borderRadius: BorderRadius.circular(6),
@@ -663,17 +763,22 @@ class _TreinosHubScreenState extends State<TreinosHubScreen>
                                       ),
                                   ],
                                 ),
-                                if (ex.observacoes != null && ex.observacoes!.isNotEmpty) ...[
+                                if (ex.observacoes != null &&
+                                    ex.observacoes!.isNotEmpty) ...[
                                   const SizedBox(height: 8),
                                   Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 10, vertical: 6),
                                     decoration: BoxDecoration(
                                       color: Colors.black.withOpacity(0.04),
                                       borderRadius: BorderRadius.circular(8),
                                     ),
                                     child: Row(
                                       children: [
-                                        const Icon(Icons.tips_and_updates_outlined, size: 14, color: Colors.amber),
+                                        const Icon(
+                                            Icons.tips_and_updates_outlined,
+                                            size: 14,
+                                            color: Colors.amber),
                                         const SizedBox(width: 6),
                                         Expanded(
                                           child: Text(
@@ -690,14 +795,18 @@ class _TreinosHubScreenState extends State<TreinosHubScreen>
                                   ),
                                 ],
                                 if (ex.exercicioBiset != null)
-                                  Text('Biset com ${ex.exercicioBiset!.exercicioNome} • '
-                                    '${ex.exercicioBiset!.repeticoes} reps • '
-                                    '${ex.exercicioBiset!.cargaSugeridaKg} kg',
-                                    style: const TextStyle(color: GridColors.primaryDark,
-                                      fontWeight: FontWeight.w600)),
+                                  Text(
+                                      'Biset com ${ex.exercicioBiset!.exercicioNome} • '
+                                      '${ex.exercicioBiset!.repeticoes} reps • '
+                                      '${ex.exercicioBiset!.cargaSugeridaKg} kg',
+                                      style: const TextStyle(
+                                          color: GridColors.primaryDark,
+                                          fontWeight: FontWeight.w600)),
                                 if (ex.exerciciosAlternativos.isNotEmpty)
-                                  Text('Máquina ocupada? ${ex.exerciciosAlternativos.join(' ou ')}',
-                                    style: const TextStyle(color: GridColors.textSecondary)),
+                                  Text(
+                                      'Máquina ocupada? ${ex.exerciciosAlternativos.join(' ou ')}',
+                                      style: const TextStyle(
+                                          color: GridColors.textSecondary)),
                               ],
                             ),
                           );
@@ -713,7 +822,8 @@ class _TreinosHubScreenState extends State<TreinosHubScreen>
                     backgroundColor: GridColors.primary,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14)),
                   ),
                   icon: const Icon(Icons.play_arrow, size: 20),
                   label: const Text(
@@ -743,7 +853,8 @@ class _TreinosHubScreenState extends State<TreinosHubScreen>
     );
   }
 
-  Widget _buildTagPrescricao(IconData icon, String texto, Color corTexto, Color corFundo) {
+  Widget _buildTagPrescricao(
+      IconData icon, String texto, Color corTexto, Color corFundo) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
@@ -757,7 +868,8 @@ class _TreinosHubScreenState extends State<TreinosHubScreen>
           const SizedBox(width: 4),
           Text(
             texto,
-            style: TextStyle(color: corTexto, fontSize: 11, fontWeight: FontWeight.bold),
+            style: TextStyle(
+                color: corTexto, fontSize: 11, fontWeight: FontWeight.bold),
           ),
         ],
       ),
